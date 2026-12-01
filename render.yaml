@@ -1,16 +1,11 @@
-# Render Blueprint for Storefront (backend + frontend + Redis).
-# Postgres lives on Neon and OpenSearch on Bonsai - paste their URLs into
-# DATABASE_URL / OPENSEARCH_URL when Render asks (sync: false below).
+# Render Blueprint for Storefront (backend + frontend).
+# Postgres lives on Neon, Redis and OpenSearch on Aiven - paste their URLs into
+# DATABASE_URL / REDIS_URL / OPENSEARCH_URL when Render asks (sync: false below).
 #
 # Deploy: New -> Blueprint -> pick this repo/branch. See README.md's
 # "Deploying to Render" section for the remaining manual steps.
 
 services:
-  - type: redis
-    name: storefront-redis
-    plan: free
-    ipAllowList: [] # internal-only, no public access
-
   - type: web
     name: storefront-backend
     runtime: docker
@@ -34,12 +29,9 @@ services:
       - key: DATABASE_URL
         sync: false # Neon pooled connection string
       - key: REDIS_URL
-        fromService:
-          type: redis
-          name: storefront-redis
-          property: connectionString
+        sync: false # Aiven Valkey URL (rediss://...). Not a Render Redis: a Blueprint one landed in another region and was unreachable
       - key: OPENSEARCH_URL
-        sync: false # Bonsai URL incl. credentials
+        sync: false # Aiven OpenSearch URL incl. credentials
       - key: CORS_ORIGIN
         sync: false # set after first deploy, once Render assigns the frontend's URL, e.g. https://storefront-frontend.onrender.com
       - key: JWT_SECRET
