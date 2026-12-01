@@ -1,0 +1,23 @@
+{
+ "slug": "catima-loyalty-card-wallet",
+ "name": "Catima",
+ "category": "Finance",
+ "summary": "For your barcodes, memberships, loyalty programs, coupons and tickets.",
+ "description": "Stop the search for plastic reward cards during store or webshop checkout.\nScan barcodes to your device using its camera, forget about cards.\n\nForget your wallet, or keep it ultralight for valuables.\n\nWith this essential everyday carry (EDC) tool you can replace useless plastic with cash.\n\n- Avoid spying with very few permissions. No Internet access and no ads.\n- Add cards or codes with names and customizable colours.\n- Manual code entry if there is no barcode to store, or it can't be used.\n- Import cards and codes from files, Catima, FidMe, Loyalty Card Keychain and Voucher Vault.\n- Make a backup of all your cards and transfer them to a new device if you want.\n- Share coupons, exclusive offers, promo codes, or cards and codes using any app.\n- Sync with supported Gadgetbridge or Wear OS smartwatches.\n- Dark theme and accessibility options for vision impaired users.\n- Made for everyone by the libre software community.\n- Localized hand-made translations for 40+ languages.\n- Gratis, supported by community contributions.\n- Use, study, change and share it as you wish; with all.\n- Not only Free Software / Open Source. Copylefted libre software (GPLv3+) card management.\n\nSimplify your life and shopping, and never lose a paper receipt, in-store payment gift card or airplane ticket again.\nTake all your rewards and bonuses with you, and save as you go.",
+ "developer": "CatimaLoyalty",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/CatimaLoyalty/Android",
+ "website": "https://catima.app",
+ "stars": 1758,
+ "version": "v2.46.1",
+ "releasedAt": "2026-11-25T19:55:46Z",
+ "apkSizeBytes": 5332178,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © CatimaLoyalty contributors, from https://github.com/CatimaLoyalty/Android (GPL-3.0)."
+}

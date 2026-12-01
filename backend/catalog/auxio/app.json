@@ -1,0 +1,23 @@
+{
+ "slug": "auxio",
+ "name": "Auxio",
+ "category": "Music & Audio",
+ "summary": "A simple, rational music player",
+ "description": "Auxio is a local music player with a fast, reliable UI/UX without the many useless features present in other music players. Built off of modern media playback libraries, Auxio has superior library support and listening quality compared to other apps that use outdated Android functionality. In short, It plays music.\n\nFeatures\n\n- Playback based on Media3 ExoPlayer\n- Snappy UI derived from the latest Material Design guidelines\n- Opinionated UX that prioritizes ease of use over edge cases\n- Customizable behavior\n- Support for disc numbers, multiple artists, release types, precise/original dates, sort tags, and more\n- Advanced artist system that unifies artists and album artists\n- SD Card-aware folder management\n- Reliable playlisting functionality\n- Playback state persistence\n- Android Auto support\n- Automatic gapless playback\n- Full ReplayGain support (On MP3, FLAC, OGG, OPUS, and MP4 files)\n- External equalizer support (ex. Wavelet)\n- Edge-to-edge\n- Embedded covers support\n- Search functionality\n- Headset autoplay\n- Stylish widgets that automatically adapt to their size\n- Completely private and offline\n- No rounded album covers (if you want them)",
+ "developer": "OxygenCobalt",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/OxygenCobalt/Auxio",
+ "website": null,
+ "stars": 4534,
+ "version": "v4.1.5",
+ "releasedAt": "2026-08-04T04:07:24Z",
+ "apkSizeBytes": 11149659,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © OxygenCobalt contributors, from https://github.com/OxygenCobalt/Auxio (GPL-3.0)."
+}

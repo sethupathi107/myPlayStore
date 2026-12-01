@@ -1,0 +1,23 @@
+{
+ "slug": "loop-habit-tracker",
+ "name": "Loop Habit Tracker",
+ "category": "Health & Fitness",
+ "summary": "Create good habits and track their progress over time (ad-free)",
+ "description": "Loop Habit Tracker helps you create and maintain long-term positive habits in your life. Detailed charts and statistics give you a clear picture of how your habits have improved over time. The app is completely ad-free, open source and it respects your privacy.\n\nBeautiful, minimalistic and lightweight interface\nLoop has an elegant and minimalistic interface that is very easy to use, even for first-time users. Highly optimized for speed, the app works well even on older phones.\n\nHabit score\nLoop has an advanced formula for calculating the strength of your habits. Every repetition makes your habit stronger and every missed day makes it weaker. A few missed days after a long streak, however, will not completely destroy your progress, unlike many other don't-break-the-chain apps.\n\nFlexible schedules\nIn addition to daily habits, Loop supports habits with more complex schedules, such as 3 times per week or every other day.\n\nReminders\nSchedule notifications to remind you of your habits. Each habit can have its own reminder, at a chosen time of the day. Easily check or dismiss your habit directly from the notification.\n\nWidgets\nBe reminded of your habits whenever you unlock your phone. Colorful widgets allow you to track your habits directly from your home screen, without even opening the app.\n\nTake control of your data\nIf you want to further analyze your data, or move it to another service, Loop allows you to export it to spreadsheets (CSV) or to a database file (SQLite). For power users, checkmarks can be added through other apps, such as Tasker.\n\nNo limitations\nTrack as many habits as you wish. Loop imposes no artificial limits on how many habits you can have. All features are available to all users. There are no in-app purchases.\n\nCompletely ad-free and open source\nThere are no advertisements, annoying notifications or intrusive permissions in this app, and there will never be. The app is completely open-source (GPLv3).\n\nWorks offline and respects your privacy\nLoop doesn't require an Internet connection or online account registration. Your confidential data is never sent to anyone. Neither the developers nor any third-parties have access to it.",
+ "developer": "iSoron",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/iSoron/uhabits",
+ "website": null,
+ "stars": 10472,
+ "version": "v2.3.2",
+ "releasedAt": "2026-10-17T17:14:32Z",
+ "apkSizeBytes": 10665578,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © iSoron contributors, from https://github.com/iSoron/uhabits (GPL-3.0)."
+}

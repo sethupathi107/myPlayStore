@@ -1,0 +1,23 @@
+{
+ "slug": "gramophone",
+ "name": "Gramophone",
+ "category": "Music & Audio",
+ "summary": "Simple offline music player with minimalistic design",
+ "description": "Gramophone is an offline, local music player that can play .mp3, .flac, .ogg, .opus, .m4a, .mka and .wav files.\n\n- Light, stable, and minimalistic\n- Up-to-date Material 3 design and theme\n- Dynamic player UI Monet color\n- Uses MediaStore to quickly access on-device music\n- Search and browse for your favourite music\n- List and grid views\n- Browse songs by folder and filesystem\n- Natural sorting and various other sorting options\n- Playlist support\n- Synced lyrics (LRC, TTML, SRT)\n- Supports word/syllable Karaoke lyrics synchronization\n- Full support for ReplayGain 2.0\n- Support for system/third-party Equalizer apps\n\nIf you face any issues, feel free to open an issue at our GitHub page: https://github.com/FoedusProgramme/Gramophone/issues\n\nIf you have any security-related or otherwise confidential comments, please email: nift4 [@] posteo [.] net\n\nGramophone is open source and released under the GPLv3.0 or later license. We thank all our contributors and translators! https://github.com/FoedusProgramme/Gramophone\n\nYou can help translate Gramophone to your language: https://hosted.weblate.org/engage/gramophone/\n\nNote: Gramophone supports the \"enhanced album covers\" feature. This feature needs the \"Photos and videos\" permission. This feature is ENTIRELY OPTIONAL and DISABLED BY DEFAULT. We do NOT upload any data anywhere. Your photos are not used, the permission is ONLY used to DISPLAY album covers. That's it.\n\nNote: Not all audio file formats will work on all devices. For more information, please refer to https://developer.android.com/media/media3/exoplayer/supported-formats#progressive-container and https://developer.android.com/media/platform/supported-formats#audio-formats\n\nNote: Gramophone is completely offline, thus it does not support downloading or streaming music. It will only play music files on your device. Gramophone cannot bypass any copy protections.\n\nNote: Our privacy policy is available at https://foedusprogramme.github.io/org/privacy.html",
+ "developer": "FoedusProgramme",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/FoedusProgramme/Gramophone",
+ "website": null,
+ "stars": 2422,
+ "version": "1.1.2",
+ "releasedAt": "2026-08-20T10:00:43Z",
+ "apkSizeBytes": 12542978,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © FoedusProgramme contributors, from https://github.com/FoedusProgramme/Gramophone (GPL-3.0)."
+}

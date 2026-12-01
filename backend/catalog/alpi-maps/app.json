@@ -1,0 +1,23 @@
+{
+ "slug": "alpi-maps",
+ "name": "Alpi Maps",
+ "category": "Maps & Navigation",
+ "summary": "owerful outdoor maps & navigation — everything works 100% offline or online",
+ "description": "AlpiMaps is the map app for real outdoor adventures — built for hikers, cyclists, travelers and explorers who need reliable maps, navigation and terrain tools whether they’re online or deep in the backcountry.\n\nEverything works online or offline Download map packs to your device or stream maps when you have a connection — AlpiMaps keeps the same powerful features available either way: maps, search, routing, elevation, statistics, 3D terrain and more.\n\nTop features\n\n* Truly offline navigation: turn-by-turn directions for walking, cycling and driving — online or offline.\n* Route planning & road stats: build routes, save routes and get detailed stats (distance, ascent/descent, surfaces and grades) so you can plan rides and hikes with confidence.\n* Advanced elevation & 3D terrain: elevation profiles, hillshade and terrarium/3D terrain views so you can see the landscape before you go.\n* Offline search & place lookup: find towns, trails and POIs even with no mobile signal.\n* Peak finder & compass: identify nearby peaks, get bearings and distances, and use a compass that can aim at selected locations.\n* GPS satellites view: check satellite signal and status for better GPS troubleshooting and performance.\n* Astronomy tools: sun & moon info, local time at any location, daylight times and other handy astronomy data for planning trips.\n* Map interaction & customization: inspect points/lines/polygons, toggle map rotation and pitch, enable/disable layers and choose map styles.\n* Work with map packs or create your own: offline maps work with generated custom map data with the AlpiMaps data generator (see on Github) — then add them to the app to unlock richer offline features.\n* Privacy-first & battery-friendly: use offline data to keep everything local, and tune GPS frequency/accuracy to save battery on long trips.\n\nWho it’s for\n\n* Hikers and backcountry cyclists who need dependable offline maps and elevation tools.\n* Travelers who want offline navigation and searchable maps anywhere.\n* Outdoor planners and power users who want to create and customize map packs.\n\nGet started Install AlpiMaps, choose an online provider to stream maps or add a downloaded map pack to enable full offline mode. For power users and tinkerers: learn how to create custom map packs with the AlpiMaps data generator (link in app documentation).\n\nDownload AlpiMaps and go explore — online when you want it, offline when it matters.",
+ "developer": "Akylas",
+ "license": "MIT",
+ "sourceUrl": "https://github.com/Akylas/alpimaps",
+ "website": "https://www.akylas.fr",
+ "stars": 198,
+ "version": "android/github/3.0.8/284",
+ "releasedAt": "2026-06-03T14:07:31Z",
+ "apkSizeBytes": 20489030,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © Akylas contributors, from https://github.com/Akylas/alpimaps (MIT)."
+}

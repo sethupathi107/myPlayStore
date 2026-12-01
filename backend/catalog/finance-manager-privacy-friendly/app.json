@@ -1,0 +1,22 @@
+{
+ "slug": "finance-manager-privacy-friendly",
+ "name": "Finance Manager (Privacy Friendly)",
+ "category": "Finance",
+ "summary": "(SECUSO) Helps you keep track of your income and expenses.",
+ "description": "The privacy friendly Finance Manager helps you keep track of your income and expenses.\n\nThe app offers the following features:\n\n- New transactions\nYou can create new expenses by clicking on the Plus-Button in the bottom right corner in the main view. Now you can enter the amount, a title, a date and a category. Furthermore, you can specify if the transaction is an expense or income.\n- Transaction overview\nIn the main view you are able to see the total balance of your transactions, as well as a list with all transactions you entered. By long-clicking on the entry you can either edit or delete the transaction.\n- Categories\nUnder the menu item “Categories” you can see all the categories you created and their total balances, depending on the transactions that are labelled with the respective category. By clicking on the Plus-Button in the bottom right corner you can create new Categories. By long-clicking on the entry you can either edit or delete the category.\n- Backups\nYou can create a backup of your privacy-friendly-finance-manager database and restore it later with privacy-friendly-backup.\n\nYou can reach us via\nBluesky - @secusoresearch.bsky.social https://bsky.app/profile/secusoresearch.bsky.social\nMastodon - @SECUSO_Research@bawü.social https://xn--baw-joa.social/@SECUSO_Research/\nJob opening - https://secuso.aifb.kit.edu/english/Job_Offers.php",
+ "developer": "SecUSo",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/SecUSo/privacy-friendly-finance-manager",
+ "website": null,
+ "stars": 57,
+ "version": "v2.3.2",
+ "releasedAt": "2025-07-16T18:35:45Z",
+ "apkSizeBytes": 14390564,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © SecUSo contributors, from https://github.com/SecUSo/privacy-friendly-finance-manager (GPL-3.0)."
+}

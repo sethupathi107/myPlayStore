@@ -1,0 +1,23 @@
+{
+ "slug": "pcapdroid",
+ "name": "PCAPdroid",
+ "category": "Developer Tools",
+ "summary": "No-root network monitor, firewall and PCAP dumper for Android",
+ "description": "PCAPdroid is a privacy-friendly open source app which can track, analyze and block the connections made by the other apps on the device.\nIt can also export a PCAP dump of the traffic, inspect HTTP requests, decrypt TLS traffic and much more.\n\nPCAPdroid simulates a VPN in order to capture the network traffic without root. It does not use a remote VPN server, instead data is processed locally on the device.\n\nMain features:\n\n* Log and analyze the connections made by user and system apps\n* Get a summary of how much data each app sent and received\n* Low battery usage for continuous, all-day capture\n* Extract hosts and IP addresses from DNS, TLS and HTTP\n* Record the traffic to PCAP files with additional app metadata\n* Send traffic via PCAP-over-IP for real-time analysis (e.g. on Wireshark)\n* Decrypt the HTTPS/TLS traffic, extract the URLs and save the SSLKEYLOGFILE\n* Inspect the HTTP requests/replies and export them to HAR\n* Identify the country and ASN of the remote server via offline DB lookups\n* On rooted devices, capture the traffic while other VPN apps are running\n\nIf you plan to use PCAPdroid to perform packet analysis, check out the specific section of the manual.\n\nJoin the international PCAPdroid community on Telegram or on Matrix.",
+ "developer": "emanuele-f",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/emanuele-f/PCAPdroid",
+ "website": "https://emanuele-f.github.io/PCAPdroid",
+ "stars": 5330,
+ "version": "v2.0.5",
+ "releasedAt": "2026-11-23T17:50:00Z",
+ "apkSizeBytes": 17641994,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © emanuele-f contributors, from https://github.com/emanuele-f/PCAPdroid (GPL-3.0)."
+}

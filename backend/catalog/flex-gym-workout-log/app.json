@@ -1,0 +1,23 @@
+{
+ "slug": "flex-gym-workout-log",
+ "name": "Flex",
+ "category": "Health & Fitness",
+ "summary": "Log workouts, reps, cardio, and rest timers. Track strength offline.",
+ "description": "Log your gym workouts, follow your strength progress, and keep your training private.\n\nFlex is a fast, offline workout tracker for strength training and cardio. Record sets, reps, and weights, use rest timers to stay on pace, and review clear progress graphs after every session.\n\nBUILD A BETTER TRAINING LOG\n\n• Log strength workouts, exercises, sets, reps, and weight\n• Record cardio sessions and cardio types\n• Use rest timers and alarms between sets\n• Review workout history and strength progress with graphs\n• Tailor features, settings, and light or dark appearance to your routine\n\nPRIVATE, FAST, AND OFFLINE\n\nFlex does not require an account or internet connection. Your workout data stays on your device, so you can train and log sessions anywhere. The app is open source and has no advertising or tracking.\n\nWhether you are beginning a gym routine or refining an established programme, Flex gives you a focused workout journal without clutter.",
+ "developer": "brandonp2412",
+ "license": "MIT",
+ "sourceUrl": "https://github.com/brandonp2412/Flex",
+ "website": "https://brandonp2412.github.io/Flex/",
+ "stars": 459,
+ "version": "2.2.49",
+ "releasedAt": "2026-11-26T21:36:52Z",
+ "apkSizeBytes": 25660060,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © brandonp2412 contributors, from https://github.com/brandonp2412/Flex (MIT)."
+}

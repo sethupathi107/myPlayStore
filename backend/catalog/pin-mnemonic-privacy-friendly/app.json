@@ -1,0 +1,22 @@
+{
+ "slug": "pin-mnemonic-privacy-friendly",
+ "name": "PIN Mnemonic (Privacy Friendly)",
+ "category": "Health & Fitness",
+ "summary": "(SECUSO) Find out strategies to memorize a Personal Identification Number (PIN)",
+ "description": "The application also provides the possibility to practice entering the PIN keeping the preferred mnemonic(s) in mind.\n\nOur app differs from other applications with respect to two aspects:\n1. The Privacy Friendly PIN Mnemonic App does not use any permission.\n2. The Privacy Friendly PIN Mnemonic App completely relinquishes advertisement.\nMany other free apps in the Google Play Store dazzle annoying advertising and also shortens battery life.\n\nFeel free to contact us via:\nBluesky - @secusoresearch.bsky.social https://bsky.app/profile/secusoresearch.bsky.social\nMastodon - @SECUSO_Research@bawü.social https://xn--baw-joa.social/@SECUSO_Research/\nJob opening - https://secuso.aifb.kit.edu/english/Job_Offers.php",
+ "developer": "SecUSo",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/SecUSo/privacy-friendly-pin-mnemonic",
+ "website": null,
+ "stars": 28,
+ "version": "v2.0.6",
+ "releasedAt": "2025-07-04T13:59:36Z",
+ "apkSizeBytes": 4909897,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © SecUSo contributors, from https://github.com/SecUSo/privacy-friendly-pin-mnemonic (GPL-3.0)."
+}

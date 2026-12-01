@@ -13,9 +13,9 @@
     "migrate:down": "node --env-file=.env src/sequelize/config/cli.js down",
     "migrate:status": "node --env-file=.env src/sequelize/config/cli.js pending",
     "migrate:create": "node --env-file=.env src/sequelize/config/cli.js create --folder src/sequelize/config/migrations --name",
-    "seed:categories": "node --env-file=.env scripts/seedCategories.js",
-    "seed:apps": "node --env-file=.env scripts/seedApps.js",
-    "seed:downloads": "node --env-file=.env scripts/seedDownloads.js"
+    "seed:catalog": "node --env-file=.env scripts/seedCatalog.js",
+    "reset:demo-data": "node --env-file=.env scripts/resetDemoData.js",
+    "refresh:github": "node --env-file=.env scripts/refreshGithubListings.js"
   },
   "keywords": [],
   "author": "",
@@ -24,6 +24,7 @@
   "dependencies": {
     "@bull-board/api": "^9.10.1",
     "@bull-board/express": "^9.10.1",
+    "@neon/config": "^1.14.8",
     "@opensearch-project/opensearch": "^3.6.0",
     "@sequelize/core": "^7.0.0-alpha.48",
     "@sequelize/postgres": "^7.0.0-alpha.48",
@@ -36,13 +37,9 @@
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.4.0",
     "nodemailer": "^10.0.10",
-    "nodemon": "^3.1.14",
     "pg": "^8.23.0",
     "pg-copy-streams": "^7.0.0",
-    "pg-hstore": "^2.3.4",
-    "redis": "^6.2.1",
     "umzug": "^3.8.3",
-    "winston": "^3.19.0",
-    "winston-transport": "^4.9.0"
+    "winston": "^3.19.0"
   }
 }

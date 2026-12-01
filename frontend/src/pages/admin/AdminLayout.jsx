@@ -1,23 +1,28 @@
 import { NavLink, Outlet } from "react-router-dom";
+import { ChartColumn, FileSpreadsheet, Tags } from "lucide-react";
+import { PageHeader } from "../../components";
+import "../../features/developer/developer.css";
 
-export function AdminLayout() {
+const SECTIONS = [
+  ["", "Overview", ChartColumn],
+  ["/exports", "Exports", FileSpreadsheet],
+  ["/categories", "Categories", Tags],
+];
+
+export default function AdminLayout() {
   return (
-    <div className="page">
-      <div>
-        <span className="eyebrow">Admin · store health</span>
-        <h1 className="headline-section">Store health</h1>
+    <div className="container page admin">
+      <div className="admin-top">
+        <PageHeader eyebrow="Admin" title="Store admin" subtitle="Downloads, accounts, CSV exports and categories across all of hommer." />
+        <nav className="tabs tabs--underline" aria-label="Admin sections">
+          {SECTIONS.map(([path, label, Icon]) => (
+            <NavLink key={path} to={`/admin${path}`} end={!path} className={({ isActive }) => `tab ${isActive ? "is-active" : ""}`}>
+              <Icon size={16} aria-hidden="true" />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
       </div>
-      <nav className="admin-tabs">
-        <NavLink to="/admin" end className={({ isActive }) => (isActive ? "is-active" : "")}>
-          Overview
-        </NavLink>
-        <NavLink to="/admin/exports" className={({ isActive }) => (isActive ? "is-active" : "")}>
-          CSV exports
-        </NavLink>
-        <NavLink to="/admin/categories" className={({ isActive }) => (isActive ? "is-active" : "")}>
-          Categories
-        </NavLink>
-      </nav>
       <Outlet />
     </div>
   );

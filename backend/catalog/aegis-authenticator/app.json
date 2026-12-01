@@ -1,0 +1,23 @@
+{
+ "slug": "aegis-authenticator",
+ "name": "Aegis Authenticator",
+ "category": "Security & Privacy",
+ "summary": "Free, secure and open source 2FA app to manage tokens for your online services",
+ "description": "Aegis Authenticator is a free, secure and open source app to manage your 2-step verification tokens for your online services.\n\nCompatibility\nAegis supports the HOTP and TOTP algorithms. These two algorithms are industry-standard and widely supported, making Aegis compatible with thousands of services. Any web service that supports Google Authenticator will also work with Aegis Authenticator.\n\nEncryption and biometric unlock\nAll of your one-time passwords are stored in a vault. If you choose to set a password (highly recommended), the vault will be encrypted using strong cryptography. If someone with malicious intent gets a hold of the vault file, it’s impossible for them to retrieve the contents without knowing the password. Entering your password each time you need access to a one-time password can be cumbersome. Fortunately, you can also enable biometric unlock if your device has a biometrics sensor (i.e. fingerprint or face unlock).\n\nOrganization\nOver time, you'll likely accumulate tens of entries in your vault. Aegis Authenticator has lots of organization options to make finding the one you need at a particular moment easier. Set a custom icon for an entry to make it easier to find. Search by account name or service name. Have a lot of one-time passwords? Add them to custom groups for easier access. Personal, Work and Social can each get their own group.\n\nBackups\nTo make sure you will never lose access to your online accounts, Aegis Authenticator can create automatic backups of the vault to a location of your choosing. If your cloud provider supports the Storage Access Framework of Android (like Nextcloud does), it can even create automatic backups to the cloud. Creating manual exports of the vault is also supported.\n\nMaking the switch\nTo make the switch easier, Aegis Authenticator can import the entries of lots of other authenticators, including: 2FAS Authenticator, Authenticator Plus, Authy, andOTP, FreeOTP, FreeOTP+, Google Authenticator, Microsoft Authenticator, Steam, TOTP Authenticator and WinAuth (root access is required for the apps that don't have an option to export).\n\nFeature overview\n\n• Free and open source\n• Secure\n• Encrypted, can be unlocked with a password or biometrics\n• Screen capture prevention\n• Tap to reveal\n\n• Compatible with Google Authenticator\n• Supports industry standard algorithms: HOTP and TOTP\n• Lots of ways to add new entries\n• Scan a QR code or an image of one\n• Enter details manually\n• Import from other popular authenticator apps\n\n• Organization\n• Alphabetic/custom sorting\n• Custom or automatically generated icons\n• Group entries together\n• Advanced entry editing\n• Search by name/issuer\n\n• Material design with multiple themes: Light, Dark, AMOLED\n• Export (plaintext or encrypted)\n• Automatic backups of the vault to a location of your choosing\n\nOpen source and license\nAegis Authenticator is open source (licensed under GPL v3) and the source code can be found here: http://github.com/beemdevelopment/Aegis",
+ "developer": "beemdevelopment",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/beemdevelopment/Aegis",
+ "website": "https://getaegis.app",
+ "stars": 13680,
+ "version": "v3.4.3",
+ "releasedAt": "2026-09-06T10:31:12Z",
+ "apkSizeBytes": 6881897,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © beemdevelopment contributors, from https://github.com/beemdevelopment/Aegis (GPL-3.0)."
+}

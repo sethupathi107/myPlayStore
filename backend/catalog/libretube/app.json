@@ -1,0 +1,23 @@
+{
+ "slug": "libretube",
+ "name": "LibreTube",
+ "category": "Video",
+ "summary": "Alternative frontend for YouTube with focus on privacy",
+ "description": "LibreTube is an alternative frontend for YouTube, focusing on user privacy and better watching experience. It doesn't require any YouTube account or Google Services installed on your device.\n\nIn comparison to YouTube, LibreTube has some additional features like SponsorBlock, DeArrow, Subscription Groups, Playlist bookmarks, and many more. Apart from that, you can subscribe to channels and create private playlists just as you're used to from YouTube.\n\nLibreTube optionally allows you to use Piped to load data and play videos for better privacy as well as syncing your subscriptions and playlists between different devices.",
+ "developer": "libre-tube",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/libre-tube/LibreTube",
+ "website": "https://libretube.dev",
+ "stars": 13106,
+ "version": "v32.1",
+ "releasedAt": "2026-08-20T20:14:35Z",
+ "apkSizeBytes": 9253519,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © libre-tube contributors, from https://github.com/libre-tube/LibreTube (GPL-3.0)."
+}

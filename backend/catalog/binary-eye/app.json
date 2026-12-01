@@ -1,0 +1,23 @@
+{
+ "slug": "binary-eye",
+ "name": "Binary Eye",
+ "category": "Security & Privacy",
+ "summary": "QR code and barcode scanner with no ads",
+ "description": "Works in portrait and landscape orientation, can read inverted codes,\nis Material Design and can also generate barcodes.\n\nUses the ZXing-C++ (\"Zebra Crossing\") barcode scanning library.\nSupported barcode formats are: AZTEC, CODABAR, CODE 39, CODE 93, CODE 128,\nDATA MATRIX, EAN 8, EAN 13, ITF, PDF417, QR CODE, RSS 14, RSS EXPANDED,\nTelepen, UPC A, UPC E and UPC EAN EXTENSION.\n\nThis is open source:\nhttps://github.com/markusfisch/BinaryEye",
+ "developer": "markusfisch",
+ "license": "MIT",
+ "sourceUrl": "https://github.com/markusfisch/BinaryEye",
+ "website": "https://play.google.com/store/apps/details?id=de.markusfisch.android.binaryeye",
+ "stars": 2525,
+ "version": "1.76.1",
+ "releasedAt": "2026-11-19T15:03:29Z",
+ "apkSizeBytes": 7546519,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © markusfisch contributors, from https://github.com/markusfisch/BinaryEye (MIT)."
+}

@@ -1,38 +1,37 @@
-import { useEffect } from "react";
+import { useState } from "react";
+import { Modal } from "./Modal";
+import { Button } from "./Button";
+import { errorMessage } from "../api";
 
-// A styled stand-in for window.confirm() - same yes/no shape, but themed
-// like the rest of the app instead of the browser's own unstyled popup.
-export function ConfirmDialog({ open, title, message, confirmLabel = "Delete", danger = true, onConfirm, onCancel }) {
-  useEffect(() => {
-    if (!open) return;
-    function handleEscape(event) {
-      if (event.key === "Escape") onCancel();
+export function ConfirmDialog({ open, title, message, confirmLabel = "Confirm", cancelLabel = "Cancel", tone, onConfirm, onCancel, confirmDisabled = false, children }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  async function handleConfirm() {
+    setBusy(true);
+    setError("");
+    try {
+      await onConfirm?.();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setBusy(false);
     }
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [open, onCancel]);
-
-  if (!open) return null;
-
+  }
+  function handleCancel() {
+    if (busy) return;
+    setError("");
+    onCancel?.();
+  }
+  const footer = (
+    <>
+      <Button variant="ghost" onClick={handleCancel} disabled={busy}>{cancelLabel}</Button>
+      <Button variant={tone === "danger" ? "danger" : "primary"} onClick={handleConfirm} loading={busy} disabled={confirmDisabled}>{confirmLabel}</Button>
+    </>
+  );
   return (
-    <div className="modal-overlay" onClick={onCancel}>
-      <div className="modal-card" role="alertdialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-        {title && <h3>{title}</h3>}
-        <p>{message}</p>
-        <div className="modal-actions">
-          <button type="button" className="btn" onClick={onCancel}>
-            Cancel
-          </button>
-          <button
-            type="button"
-            className={`btn ${danger ? "btn-danger" : "btn-primary"}`}
-            onClick={onConfirm}
-            autoFocus
-          >
-            {confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+    <Modal open={open} onClose={handleCancel} title={title} description={message} size="sm" variant="sheet" footer={footer}>
+      {children}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+    </Modal>
   );
 }

@@ -1,25 +1,9 @@
-// api.js
-//
-// Every call to the backend lives here in one plain file, using axios.
-// No interceptor magic beyond one small "if the token expired, refresh it
-// once and try again" helper - simple enough to read top to bottom.
-
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_URL || "/v1";
-
-const api = axios.create({ baseURL: BASE_URL });
-
-// ---------------------------------------------------------------------
-// token helpers (stored in localStorage so a page refresh keeps you logged in)
-// ---------------------------------------------------------------------
-export function getAccessToken() {
-  return localStorage.getItem("accessToken");
-}
-
-export function getRefreshToken() {
-  return localStorage.getItem("refreshToken");
-}
+const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || "/v1" });
+export const AUTH_EVENT = "hommer:auth";
+export const getAccessToken = () => localStorage.getItem("accessToken");
+export const getRefreshToken = () => localStorage.getItem("refreshToken");
 
 export function saveTokens({ accessToken, refreshToken }) {
   if (accessToken) localStorage.setItem("accessToken", accessToken);
@@ -29,37 +13,29 @@ export function saveTokens({ accessToken, refreshToken }) {
 export function clearTokens() {
   localStorage.removeItem("accessToken");
   localStorage.removeItem("refreshToken");
+  window.dispatchEvent(new Event(AUTH_EVENT));
 }
 
-// The access token is a JWT: header.payload.signature, base64-encoded.
-// We only need the payload ({id, email, role}) to know who is logged in,
-// so just decode it - no need for a JWT library for that.
 export function decodeToken(token) {
   try {
-    const payload = token.split(".")[1];
-    return JSON.parse(atob(payload));
+    return JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
   } catch {
     return null;
   }
 }
 
-function authHeaders() {
+function authHeaders(multipart) {
   const token = getAccessToken();
-  return token ? { Authorization: `Bearer ${token}` } : {};
+  return { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(multipart ? { "Content-Type": "multipart/form-data" } : {}) };
 }
 
-// Runs an authenticated request. If it fails with 401 (expired access
-// token), tries to refresh the access token once and retries the same
-// request, then gives up and throws.
 async function withAuth(makeRequest) {
   try {
-    return await makeRequest();
+    return await withRateLimitRetry(makeRequest);
   } catch (error) {
     if (error.response?.status !== 401) throw error;
-
     const refreshToken = getRefreshToken();
     if (!refreshToken) throw error;
-
     try {
       const { data } = await api.post("/sign/refresh-token", { refreshToken });
       saveTokens({ accessToken: data.accessToken });
@@ -67,199 +43,128 @@ async function withAuth(makeRequest) {
       clearTokens();
       throw error;
     }
-
-    return makeRequest();
+    return withRateLimitRetry(makeRequest);
   }
 }
 
-// Turns a backend error response into a plain readable message.
+async function withRateLimitRetry(makeRequest) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await makeRequest();
+    } catch (error) {
+      if (error.response?.status !== 429 || attempt >= 5) throw error;
+      await new Promise((resolve) => setTimeout(resolve, 1000 + Math.random() * 700 * (attempt + 1)));
+    }
+  }
+}
+
+const dataOf = (r) => r.data;
+const get = (url, params) => withAuth(() => api.get(url, { params, headers: authHeaders() }).then(dataOf));
+const del = (url, data) => withAuth(() => api.delete(url, { data, headers: authHeaders() }).then(dataOf));
+const send = (method, url, body, multipart) => withAuth(() => api[method](url, body, { headers: authHeaders(multipart) }).then(dataOf));
+const getFile = (url, params, fallback, config) =>
+  withAuth(async () => {
+    const response = await api.get(url, { params, headers: authHeaders(), responseType: "blob", ...config });
+    return { blob: response.data, filename: filenameFromHeader(response) || fallback };
+  });
+
 export function errorMessage(error) {
   return (
-    error.response?.data?.message ||
-    error.response?.data?.errors?.[0]?.message ||
-    error.message ||
+    error?.response?.data?.message ||
+    error?.response?.data?.errors?.[0]?.message ||
+    (error?.response?.status >= 500 ? "Something went wrong on our side. Please try again in a moment." : null) ||
+    (error && !error.response && error.request ? "Can't reach hommer right now. Check your connection and try again." : null) ||
+    error?.message ||
     "Something went wrong"
   );
 }
 
-// -----------------------------------------------------------------------
-// Auth
-// -----------------------------------------------------------------------
 export const authApi = {
-  signup: (name, email, password) =>
-    api.post("/sign/signup", { name, email, password }).then((r) => r.data),
-
-  signin: (email, password) =>
-    api.post("/sign/signin", { email, password }).then((r) => r.data),
-
-  logout: (refreshToken) => api.post("/sign/logout", { refreshToken }).then((r) => r.data),
-
-  logoutAll: (refreshToken) =>
-    withAuth(() =>
-      api
-        .post("/sign/logout-all", { refreshToken }, { headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  forgotPassword: (email) => api.post("/sign/forgot-password", { email }).then((r) => r.data),
-
-  resetPassword: (resetToken, newPassword) =>
-    api.post("/sign/reset-password", { resetToken, newPassword }).then((r) => r.data),
-
-  deleteAccount: (password) =>
-    withAuth(() =>
-      api
-        .delete("/sign/delete-account", { data: { password }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  changePassword: (currentPassword, newPassword) =>
-    withAuth(() =>
-      api
-        .patch("/sign/change-password", { currentPassword, newPassword }, { headers: authHeaders() })
-        .then((r) => r.data)
-    ),
+  signup: (name, email, password) => api.post("/sign/signup", { name, email, password }).then(dataOf),
+  signin: (email, password) => api.post("/sign/signin", { email, password }).then(dataOf),
+  logout: (refreshToken) => api.post("/sign/logout", { refreshToken }).then(dataOf),
+  logoutAll: (refreshToken) => send("post", "/sign/logout-all", { refreshToken }),
+  forgotPassword: (email) => api.post("/sign/forgot-password", { email }).then(dataOf),
+  resetPassword: (resetToken, newPassword) => api.post("/sign/reset-password", { resetToken, newPassword }).then(dataOf),
+  deleteAccount: (password) => del("/sign/delete-account", { password }),
+  changePassword: (currentPassword, newPassword) => send("patch", "/sign/change-password", { currentPassword, newPassword }),
 };
 
-// -----------------------------------------------------------------------
-// Apps
-// -----------------------------------------------------------------------
 export const appsApi = {
-  // The backend never returns every app in one response - it's paginated
-  // the same way /app/search is: { total, page, limit, results }.
-  // `extra` can carry { categoryId, mine, excludeId } to narrow the list.
-  list: (page = 1, limit = 20, extra = {}) =>
-    withAuth(() =>
-      api
-        .get("/app/", { params: { page, limit, ...extra }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  search: (q, categoryId, page = 1, limit = 20) =>
-    withAuth(() =>
-      api
-        .get("/app/search", { params: { q, categoryId, page, limit }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  // Most-downloaded apps overall, ranked by real download count.
-  hot: (limit = 10) =>
-    withAuth(() =>
-      api.get("/app/hot", { params: { limit }, headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  // Same ranking, split per category: { categories: [{categoryId, categoryName, apps}] }.
-  hotByCategory: (limit = 5) =>
-    withAuth(() =>
-      api
-        .get("/app/hot-by-category", { params: { limit }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  // Trending: ranked by downloads within just the last `days` (default 7),
-  // not all-time - a different, faster-moving list than hot().
-  trending: (days = 7, limit = 10) =>
-    withAuth(() =>
-      api
-        .get("/app/trending", { params: { days, limit }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  // Same split-per-category shape as hotByCategory(), but each category's
-  // apps are ranked by recent (last `days`) downloads instead of all-time.
-  trendingByCategory: (days = 7, limit = 5) =>
-    withAuth(() =>
-      api
-        .get("/app/trending-by-category", { params: { days, limit }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  getById: (applicationId) =>
-    withAuth(() =>
-      api
-        .get("/app/id", { params: { applicationId }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  create: (formData) =>
-    withAuth(() =>
-      api
-        .post("/app/", formData, { headers: { ...authHeaders(), "Content-Type": "multipart/form-data" } })
-        .then((r) => r.data)
-    ),
-
-  // `id` must be a field inside formData - the backend reads it from the body.
-  update: (formData) =>
-    withAuth(() =>
-      api
-        .put("/app/", formData, { headers: { ...authHeaders(), "Content-Type": "multipart/form-data" } })
-        .then((r) => r.data)
-    ),
-
-  remove: (applicationId) =>
-    withAuth(() =>
-      api.delete("/app/", { data: { applicationId }, headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  // Downloads the actual app file. Returns the blob plus the filename the
-  // server sent, so the caller can trigger a real browser "save file".
-  download: (applicationId) =>
-    withAuth(async () => {
-      const response = await api.get("/app/download", {
-        params: { applicationId },
-        headers: authHeaders(),
-        responseType: "blob",
-      });
-      return { blob: response.data, filename: filenameFromHeader(response) };
+  list: (page = 1, limit = 20, extra = {}) => get("/app/", { page, limit, ...extra }),
+  hot: (limit = 10) => get("/app/hot", { limit }),
+  trending: (days = 7, limit = 10) => get("/app/trending", { days, limit }),
+  getById: (applicationId) => get("/app/id", { applicationId }),
+  create: (formData) => send("post", "/app/", formData, true),
+  update: (formData) => send("put", "/app/", formData, true),
+  remove: (applicationId) => del("/app/", { applicationId }),
+  download: (applicationId, { onProgress } = {}) =>
+    getFile("/app/download", { applicationId }, undefined, {
+      onDownloadProgress: onProgress ? (event) => event.total && onProgress(event.loaded / event.total) : undefined,
     }),
 };
 
-// -----------------------------------------------------------------------
-// Images (screenshots) for an app
-// -----------------------------------------------------------------------
-export const imagesApi = {
-  list: (applicationId) =>
-    withAuth(() =>
-      api
-        .get("/images/", { params: { applicationId }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
+export async function installApp(app, { onProgress } = {}) {
+  let result;
+  try {
+    result = await appsApi.download(app.id, { onProgress });
+  } catch (error) {
+    const data = error?.response?.data;
+    if (data instanceof Blob) {
+      try {
+        error.response.data = JSON.parse(await data.text());
+      } catch {
+      }
+    }
+    throw error;
+  }
+  const { blob, filename } = result;
+  if (blob?.type?.includes("application/json")) {
+    const data = JSON.parse(await blob.text());
+    if (data?.external && data.url) {
+      window.open(data.url, "_blank", "noopener");
+      return { external: true, url: data.url };
+    }
+    throw new Error(data?.message || "This app has no downloadable file yet");
+  }
+  const name = filename || `${app.name || "app"}.apk`;
+  saveBlobAsFile(blob, name);
+  return { external: false, filename: name };
+}
 
+export function latestReleaseUrl(app) {
+  return app?.sourceUrl && /github\.com\//i.test(app.sourceUrl) ? `${app.sourceUrl.replace(/\/+$/, "")}/releases/latest` : null;
+}
+
+const imageObjectUrlCache = new Map();
+let imageRequestStarts = [];
+async function imageRequestSlot() {
+  for (;;) {
+    const now = Date.now();
+    imageRequestStarts = imageRequestStarts.filter((t) => now - t < 1000);
+    if (imageRequestStarts.length < 35) {
+      imageRequestStarts.push(now);
+      return;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 1000 - (now - imageRequestStarts[0]) + 10));
+  }
+}
+
+export const imagesApi = {
+  list: (applicationId) => get("/images/", { applicationId }),
   upload: (applicationId, file, { isIcon = false } = {}) => {
     const formData = new FormData();
     formData.append("applicationId", applicationId);
     formData.append("image", file);
     if (isIcon) formData.append("isIcon", "true");
-    return withAuth(() =>
-      api
-        .post("/images/", formData, { headers: { ...authHeaders(), "Content-Type": "multipart/form-data" } })
-        .then((r) => r.data)
-    );
+    return send("post", "/images/", formData, true);
   },
-
-  remove: (applicationId, imageId) =>
-    withAuth(() =>
-      api
-        .delete("/images/", { data: { applicationId, imageId }, headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  // The image itself is a private, authenticated binary route, so it can't
-  // just be used as an <img src="..."> - fetch it as a blob and hand back
-  // an object URL the component can put in an <img> tag. Cached by imageId
-  // (a set of pending/settled promises) so cards re-rendering or remounting
-  // for the same icon - e.g. scrolling a list back into view - reuse the
-  // existing object URL instead of firing another request.
+  remove: (applicationId, imageId) => del("/images/", { applicationId, imageId }),
   getObjectUrl: (applicationId, imageId) => {
-    if (imageObjectUrlCache.has(imageId)) {
-      return imageObjectUrlCache.get(imageId);
-    }
+    if (imageObjectUrlCache.has(imageId)) return imageObjectUrlCache.get(imageId);
     const promise = withAuth(async () => {
-      const response = await api.get("/images/appImage", {
-        params: { applicationId, imageId },
-        headers: authHeaders(),
-        responseType: "blob",
-      });
+      await imageRequestSlot();
+      const response = await api.get("/images/appImage", { params: { applicationId, imageId }, headers: authHeaders(), responseType: "blob" });
       return URL.createObjectURL(response.data);
     }).catch((err) => {
       imageObjectUrlCache.delete(imageId);
@@ -270,109 +175,40 @@ export const imagesApi = {
   },
 };
 
-const imageObjectUrlCache = new Map();
+export const githubApi = { preview: (url) => get("/app/github-preview", { url }) };
 
-// -----------------------------------------------------------------------
-// Categories
-// -----------------------------------------------------------------------
-export const categoriesApi = {
-  list: () =>
-    withAuth(() => api.get("/category/", { headers: authHeaders() }).then((r) => r.data)),
-
-  create: (name) =>
-    withAuth(() =>
-      api.post("/category/", { name }, { headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  remove: (id) =>
-    withAuth(() =>
-      api.delete("/category/", { data: { id }, headers: authHeaders() }).then((r) => r.data)
-    ),
+export const reviewsApi = {
+  list: (applicationId, page = 1, limit = 10) => get("/reviews", { applicationId, page, limit }),
+  save: (applicationId, rating, body) => send("put", "/reviews", { applicationId, rating, body: body || null }),
+  remove: (reviewId) => del("/reviews", { reviewId }),
 };
 
-// -----------------------------------------------------------------------
-// Admin
-// -----------------------------------------------------------------------
+export const categoriesApi = {
+  list: () => get("/category/"),
+  create: (name) => send("post", "/category/", { name }),
+  remove: (id) => del("/category/", { id }),
+};
+
+export const monitorApi = { metrics: () => get("/metrics") };
+
 export const adminApi = {
-  activity: () =>
-    withAuth(() => api.get("/admin/activity", { headers: authHeaders() }).then((r) => r.data)),
-
-  logs: (limit = 100) =>
-    withAuth(() =>
-      api.get("/admin/logs", { params: { limit }, headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  // Either { range: "7d" | "30d" } or a custom { from: "yyyy-mm-dd", to: "yyyy-mm-dd" }.
-  exportLogsCsv: (params) =>
-    withAuth(async () => {
-      const response = await api.get("/admin/logs/export", {
-        params,
-        headers: authHeaders(),
-        responseType: "blob",
-      });
-      return { blob: response.data, filename: filenameFromHeader(response) || "logs.csv" };
-    }),
-
-  // Either { range: "7d" | "30d" } or a custom { from: "yyyy-mm-dd", to: "yyyy-mm-dd" }.
-  downloadsHistory: (params) =>
-    withAuth(() =>
-      api.get("/admin/downloads-history", { params, headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  appsByCategory: () =>
-    withAuth(() =>
-      api.get("/admin/apps-by-category", { headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  downloadsByCategory: () =>
-    withAuth(() =>
-      api.get("/admin/downloads-by-category", { headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  // Either { range: "7d" | "30d" } or a custom { from: "yyyy-mm-dd", to: "yyyy-mm-dd" }.
-  requestDownloadsExport: (params) =>
-    withAuth(() =>
-      api
-        .post("/admin/export/downloads", params, { headers: authHeaders() })
-        .then((r) => r.data)
-    ),
-
-  getExportJob: (jobId) =>
-    withAuth(() =>
-      api.get(`/admin/export/jobs/${jobId}`, { headers: authHeaders() }).then((r) => r.data)
-    ),
-
-  downloadExportJob: (jobId) =>
-    withAuth(async () => {
-      const response = await api.get(`/admin/export/jobs/${jobId}/download`, {
-        headers: authHeaders(),
-        responseType: "blob",
-      });
-      return { blob: response.data, filename: filenameFromHeader(response) || `export-${jobId}.csv.gz` };
-    }),
-
-  // Streams the CSV immediately instead of going through the job queue -
-  // blocks the request until done, so it's only reasonable for small
-  // ranges. Either { range: "7d" | "30d" } or a custom { from, to }.
-  downloadsExportSync: (params) =>
-    withAuth(async () => {
-      const response = await api.get("/admin/export/downloads-sync", {
-        params,
-        headers: authHeaders(),
-        responseType: "blob",
-      });
-      return { blob: response.data, filename: filenameFromHeader(response) || "downloads.csv.gz" };
-    }),
+  activity: () => get("/admin/activity"),
+  logs: (limit = 100) => get("/admin/logs", { limit }),
+  exportLogsCsv: (params) => getFile("/admin/logs/export", params, "logs.csv"),
+  downloadsHistory: (params) => get("/admin/downloads-history", params),
+  appsByCategory: () => get("/admin/apps-by-category"),
+  downloadsByCategory: () => get("/admin/downloads-by-category"),
+  requestDownloadsExport: (params) => send("post", "/admin/export/downloads", params),
+  getExportJob: (jobId) => get(`/admin/export/jobs/${jobId}`),
+  downloadExportJob: (jobId) => getFile(`/admin/export/jobs/${jobId}/download`, undefined, `export-${jobId}.csv.gz`),
+  downloadsExportSync: (params) => getFile("/admin/export/downloads-sync", params, "downloads.csv.gz"),
 };
 
 function filenameFromHeader(response) {
   const header = response.headers?.["content-disposition"];
-  if (!header) return undefined;
-  const match = /filename="?([^"]+)"?/i.exec(header);
-  return match?.[1];
+  return header ? /filename="?([^"]+)"?/i.exec(header)?.[1] : undefined;
 }
 
-// Small helper components use to trigger a real "Save As" download from a blob.
 export function saveBlobAsFile(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");

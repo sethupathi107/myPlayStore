@@ -1,49 +1,11 @@
-# Render Blueprint for Storefront (backend + frontend + Postgres + Redis + OpenSearch).
+# Render Blueprint for Storefront (backend + frontend + Redis).
+# Postgres lives on Neon and OpenSearch on Bonsai - paste their URLs into
+# DATABASE_URL / OPENSEARCH_URL when Render asks (sync: false below).
 #
-# Deploy: push this file to the repo root, then in Render ->
-# New -> Blueprint -> pick this repo/branch. Render reads this file and
-# provisions everything below. See README.md's "Deploying to Render"
-# section for the full walkthrough and the secrets you'll need to fill in
-# by hand (anything marked sync: false here).
-
-databases:
-  - name: storefront-postgres
-    plan: free
-    databaseName: storefront
-    user: storefront
+# Deploy: New -> Blueprint -> pick this repo/branch. See README.md's
+# "Deploying to Render" section for the remaining manual steps.
 
 services:
-  # NOT internal-only, even though it'd ideally be a private service:
-  # Render's free plan doesn't support type: pserv at all ("service type
-  # is not available for this plan"). type: web is the only free option
-  # left, which means this gets a public .onrender.com URL - other
-  # services on this Blueprint still reach it over the private network at
-  # http://storefront-opensearch:9200, but so can anyone on the internet
-  # who finds the public URL, since plugins.security.disabled=true below
-  # leaves it with no auth. Acceptable here only because this index is a
-  # disposable, rebuildable copy of Postgres data (see the reindex note
-  # below) - don't reuse this pattern for anything holding real data.
-  - type: web
-    name: storefront-opensearch
-    runtime: image
-    image:
-      url: docker.io/opensearchproject/opensearch:2.19.1
-    plan: free
-    # No disk: Render's free plan doesn't support persistent disks, so the
-    # index is wiped on every restart/redeploy/wake-from-sleep. That's
-    # recoverable (Postgres is the source of truth) - just run
-    # `node src/opensearch/reindexApplications.js` from the backend's Shell
-    # tab after each cold start to rebuild it.
-    envVars:
-      - key: discovery.type
-        value: single-node
-      - key: plugins.security.disabled
-        value: "true" # see the public-exposure note above
-      - key: OPENSEARCH_JAVA_OPTS
-        value: "-Xms128m -Xmx128m" # free plan's 512MB RAM is tight for a JVM - keep the heap small
-      - key: OPENSEARCH_INITIAL_ADMIN_PASSWORD
-        sync: false # unused while security is disabled, but the image still requires it to be set
-
   - type: redis
     name: storefront-redis
     plan: free
@@ -70,16 +32,14 @@ services:
       - key: NODE_ENV
         value: production
       - key: DATABASE_URL
-        fromDatabase:
-          name: storefront-postgres
-          property: connectionString
+        sync: false # Neon pooled connection string
       - key: REDIS_URL
         fromService:
           type: redis
           name: storefront-redis
           property: connectionString
       - key: OPENSEARCH_URL
-        value: http://storefront-opensearch:9200
+        sync: false # Bonsai URL incl. credentials
       - key: CORS_ORIGIN
         sync: false # set after first deploy, once Render assigns the frontend's URL, e.g. https://storefront-frontend.onrender.com
       - key: JWT_SECRET

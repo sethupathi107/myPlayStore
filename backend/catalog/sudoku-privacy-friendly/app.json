@@ -1,0 +1,23 @@
+{
+ "slug": "sudoku-privacy-friendly",
+ "name": "Sudoku (Privacy Friendly)",
+ "category": "Games",
+ "summary": "(SECUSO) Privacy Friendly Sudoku without permissions or advertising",
+ "description": "Privacy Friendly Sudoku is a logic puzzle game. The goal is to fill the complete board with numbers. Every number may only occur once in every column, row and subsection.\n\nPrivacy Friendly Sudoku has three different game modes:\n1. a 6x6 game field with 2x3 subsections\n2. a 9x9 game field with 3x3 subsections\n3. a 12x12 game field with 3x4 subsections\n\nFor each game mode there are four different difficulty levels that are not measured by the number of preset values, but rather by the solving strategies needed to solve the game. The generator always tries to provide a game that has the minimum amount of preset values needed to solve the game. Additionally, users can create their own custom sudokus of arbitrary difficulty for each of the three game modes.\n\nSudokus can be shared with other users by using the available import and export functions. Another community feature is the 'daily sudoku', which is newly generated each day and the same for every user of the app.\n\nThe app can be used in both light and dark mode.\n\nOur Privacy Friendly App differs from other applications with respect to two aspects:\n1. The Privacy Friendly Sudoku App does not use any permission.\n2. The Privacy Friendly Sudoku App completely relinquishes advertisement.\nMany other free apps in the Google Play Store dazzle annoying advertising and also shortens battery life.\n\nFeel free to contact us via:\nBluesky - @secusoresearch.bsky.social https://bsky.app/profile/secusoresearch.bsky.social\nMastodon - @SECUSO_Research@bawü.social https://xn--baw-joa.social/@SECUSO_Research/\nJob opening - https://secuso.aifb.kit.edu/english/Job_Offers.php",
+ "developer": "SecUSo",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/SecUSo/privacy-friendly-sudoku",
+ "website": "https://secuso.org/pfa-sudoku",
+ "stars": 208,
+ "version": "v3.2.6",
+ "releasedAt": "2026-02-09T07:30:15Z",
+ "apkSizeBytes": 5195957,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © SecUSo contributors, from https://github.com/SecUSo/privacy-friendly-sudoku (GPL-3.0)."
+}

@@ -1,36 +1,42 @@
+import { lazy } from "react";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
-import { MotionProvider } from "./context/MotionContext";
 import { ToastProvider } from "./context/ToastContext";
 import { InstallProvider } from "./context/InstallContext";
-import { ProtectedRoute, AdminRoute } from "./components/ProtectedRoute";
-import { AppLayout } from "./components/AppLayout";
-import { AuthLayout } from "./components/AuthLayout";
+import { MotionProvider } from "./context/MotionContext";
+import { ThemeProvider } from "./context/ThemeContext";
+import { MaybeShell, RequireAdmin, RequireAuth } from "./shell/guards";
+import { Shell } from "./shell/Shell";
+import { AuthLayout } from "./pages/auth/AuthLayout";
+import Login from "./pages/auth/Login";
+import Signup from "./pages/auth/Signup";
+import ForgotPassword from "./pages/auth/ForgotPassword";
+import ResetPassword from "./pages/auth/ResetPassword";
+import NotFound from "./pages/NotFound";
 
-import { Login } from "./pages/Login";
-import { Signup } from "./pages/Signup";
-import { ForgotPassword } from "./pages/ForgotPassword";
-import { ResetPassword } from "./pages/ResetPassword";
-import { Home } from "./pages/Home";
-import { MyApps } from "./pages/MyApps";
-import { CategoryApps } from "./pages/CategoryApps";
-import { Search } from "./pages/Search";
-import { AppDetail } from "./pages/AppDetail";
-import { AppForm } from "./pages/AppForm";
-import { Account } from "./pages/Account";
-import { AdminLayout } from "./pages/admin/AdminLayout";
-import { AdminOverview } from "./pages/admin/AdminOverview";
-import { AdminExports } from "./pages/admin/AdminExports";
-import { AdminCategories } from "./pages/admin/AdminCategories";
-import { NotFound } from "./pages/NotFound";
+const Discover = lazy(() => import("./pages/Discover"));
+const Categories = lazy(() => import("./pages/Categories"));
+const CategoryPage = lazy(() => import("./pages/CategoryPage"));
+const Search = lazy(() => import("./pages/Search"));
+const AppDetail = lazy(() => import("./pages/AppDetail"));
+const Library = lazy(() => import("./pages/Library"));
+const Developer = lazy(() => import("./pages/Developer"));
+const Publish = lazy(() => import("./pages/Publish"));
+const Account = lazy(() => import("./pages/Account"));
+const AdminLayout = lazy(() => import("./pages/admin/AdminLayout"));
+const AdminOverview = lazy(() => import("./pages/admin/AdminOverview"));
+const AdminExports = lazy(() => import("./pages/admin/AdminExports"));
+const AdminCategories = lazy(() => import("./pages/admin/AdminCategories"));
+const AdminMonitor = lazy(() => import("./pages/admin/AdminMonitor"));
 
 export default function App() {
   return (
-    <MotionProvider>
-      <ToastProvider>
-        <InstallProvider>
-          <BrowserRouter>
-            <AuthProvider>
+    <BrowserRouter>
+      <ThemeProvider>
+      <MotionProvider>
+        <AuthProvider>
+          <ToastProvider>
+            <InstallProvider>
               <Routes>
                 <Route element={<AuthLayout />}>
                   <Route path="/login" element={<Login />} />
@@ -38,36 +44,38 @@ export default function App() {
                   <Route path="/forgot-password" element={<ForgotPassword />} />
                   <Route path="/reset-password" element={<ResetPassword />} />
                 </Route>
-
-                <Route element={<ProtectedRoute />}>
-                  <Route element={<AppLayout />}>
-                    <Route path="/" element={<Home />} />
-                    <Route path="/hot" element={<Navigate to="/" replace />} />
-                    <Route path="/my-apps" element={<MyApps />} />
-                    <Route path="/category/:id" element={<CategoryApps />} />
+                <Route element={<RequireAuth />}>
+                  <Route element={<Shell />}>
+                    <Route path="/" element={<Discover />} />
+                    <Route path="/categories" element={<Categories />} />
+                    <Route path="/category/:id" element={<CategoryPage />} />
                     <Route path="/search" element={<Search />} />
-                    <Route path="/apps/new" element={<AppForm />} />
                     <Route path="/apps/:id" element={<AppDetail />} />
-                    <Route path="/apps/:id/edit" element={<AppForm />} />
+                    <Route path="/apps/:id/edit" element={<Publish />} />
+                    <Route path="/library" element={<Library />} />
+                    <Route path="/developer" element={<Developer />} />
+                    <Route path="/publish" element={<Publish />} />
                     <Route path="/account" element={<Account />} />
-
-                    <Route element={<AdminRoute />}>
+                    <Route element={<RequireAdmin />}>
                       <Route path="/admin" element={<AdminLayout />}>
                         <Route index element={<AdminOverview />} />
                         <Route path="exports" element={<AdminExports />} />
                         <Route path="categories" element={<AdminCategories />} />
+                        <Route path="monitor" element={<Navigate to="/monitor" replace />} />
                       </Route>
                     </Route>
                   </Route>
                 </Route>
-
-                <Route path="/404" element={<NotFound />} />
-                <Route path="*" element={<Navigate to="/404" replace />} />
+                <Route element={<MaybeShell />}>
+                  <Route path="/monitor" element={<AdminMonitor />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
               </Routes>
-            </AuthProvider>
-          </BrowserRouter>
-        </InstallProvider>
-      </ToastProvider>
-    </MotionProvider>
+            </InstallProvider>
+          </ToastProvider>
+        </AuthProvider>
+      </MotionProvider>
+      </ThemeProvider>
+    </BrowserRouter>
   );
 }

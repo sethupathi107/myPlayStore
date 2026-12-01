@@ -1,0 +1,23 @@
+{
+ "slug": "opencalc",
+ "name": "OpenCalc",
+ "category": "Utilities",
+ "summary": "Simple and beautiful calculator for Android",
+ "description": "This modern and beautiful scientific calculator will help you solve all your calculations. It is simple, effective and contains no advertising. It has different themes to suit your phone perfectly.\n\nThe app allows you to do simple and quick calculations with many basic functions, including multiplication, division, root, powers, factorials and even trigonometry functions. OpenCalc is customizable to meet all your needs.\n\nContains no unnecessary ads or permissions. It is fully open source.",
+ "developer": "clementwzk",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/clementwzk/OpenCalc",
+ "website": null,
+ "stars": 1553,
+ "version": "v3.2.1",
+ "releasedAt": "2025-09-21T14:45:14Z",
+ "apkSizeBytes": 2298891,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © clementwzk contributors, from https://github.com/clementwzk/OpenCalc (GPL-3.0)."
+}

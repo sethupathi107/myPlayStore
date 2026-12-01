@@ -1,0 +1,23 @@
+{
+ "slug": "trackercontrol",
+ "name": "TrackerControl",
+ "category": "Security & Privacy",
+ "summary": "TrackerControl allows to monitor and control hidden data collection in apps.",
+ "description": "TrackerControl allows users to monitor and control the widespread, ongoing, hidden data collection in mobile apps about user behaviour ('tracking').\n\nTo detect tracking, TrackerControl combines the power of the Disconnect blocklist, used by Firefox, and our in-house blocklist is used, created from analysing ~2 000 000 apps! Additionally, TrackerControl supports custom blocklists.\n\nThis approach\n\n- reveals the companies behind tracking,\n- allows to block tracking selectively, and\n- exposes the purposes of tracking, such as analytics or advertising.\n\nThe app also aims to educate about your rights under Data Protection Law, such the EU General Data Protection Regulation (GDPR).\n\nUnder the hood, TrackerControl uses Android's VPN functionality, to analyse apps' network communications locally on the Android device. This is accomplished through a local VPN server, to enable network traffic analysis by TrackerControl.\n\nNo root is required, other VPNs or Private DNS are not supported. No external VPN server is used, to keep your data safe! TrackerControl even protects you against DNS cloaking, a popular technique to hide trackers in websites and apps.\n\nTrackerControl will always be free and open source, being a research project.",
+ "developer": "TrackerControl",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/TrackerControl/tracker-control-android",
+ "website": "https://trackercontrol.org/",
+ "stars": 2775,
+ "version": "2026110101",
+ "releasedAt": "2026-11-01T19:05:09Z",
+ "apkSizeBytes": 15588465,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © TrackerControl contributors, from https://github.com/TrackerControl/tracker-control-android (GPL-3.0)."
+}

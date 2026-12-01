@@ -1,0 +1,23 @@
+{
+ "slug": "streetcomplete",
+ "name": "StreetComplete",
+ "category": "Maps & Navigation",
+ "summary": "OpenStreetMap surveyor app",
+ "description": "Help to improve the OpenStreetMap with StreetComplete!\n\nThis app finds incomplete and extendable data in your vicinity and displays it on a map as markers. Each of those is solvable by answering a simple question to complete the info on site.\n\nThe info you enter is then directly added to the OpenStreetMap in your name, without the need to use another editor.",
+ "developer": "streetcomplete",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/streetcomplete/StreetComplete",
+ "website": "https://streetcomplete.app",
+ "stars": 5173,
+ "version": "v64.1",
+ "releasedAt": "2026-11-01T18:33:54Z",
+ "apkSizeBytes": 89623876,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © streetcomplete contributors, from https://github.com/streetcomplete/StreetComplete (GPL-3.0)."
+}

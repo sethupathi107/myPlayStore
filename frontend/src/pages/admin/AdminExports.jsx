@@ -1,144 +1,146 @@
 import { useEffect, useRef, useState } from "react";
-import { FileSpreadsheet } from "lucide-react";
-import { adminApi, saveBlobAsFile, errorMessage } from "../../api";
-import { ErrorMessage } from "../../components/Loading";
-import { RangePicker } from "../../components/RangePicker";
+import { Download, FileClock, FileSpreadsheet, FileText, Play } from "lucide-react";
+import { adminApi, errorMessage, saveBlobAsFile } from "../../api";
+import { Button } from "../../components";
 import { useToast } from "../../context/ToastContext";
+import { pluralize } from "../../lib/format";
+import { usePageTitle } from "../../lib/hooks";
+import { RangePicker, rangeLabel } from "../../features/admin/RangePicker";
+import { PanelTitles } from "../../features/admin/charts";
 
-const RANGE_OPTIONS = [
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "custom", label: "Custom range" },
-];
+const isRunning = (job) => job.status === "queued" || job.status === "processing";
+const save = async (file) => {
+  const { blob, filename } = await file;
+  saveBlobAsFile(blob, filename);
+};
 
-export function AdminExports() {
-  const [rangeParams, setRangeParams] = useState({ range: "7d" });
-  const [jobs, setJobs] = useState([]); // session-only "past exports" list
-  const [error, setError] = useState("");
-  const [requesting, setRequesting] = useState(false);
-  const [downloadingId, setDownloadingId] = useState(null);
-  const [syncing, setSyncing] = useState(false);
+function ExportHead({ icon: Icon, id, title, sub }) {
+  return (
+    <div className="admin-export__head">
+      <span className="admin-export__icon" aria-hidden="true"><Icon size={20} /></span>
+      <PanelTitles id={id} title={title}><p className="admin-panel__sub">{sub}</p></PanelTitles>
+    </div>
+  );
+}
+
+const ErrorText = ({ text }) => (text ? <p className="form-error" role="alert">{text}</p> : null);
+
+export default function AdminExports() {
+  usePageTitle("Admin · Exports");
+  const toast = useToast();
+  const [range, setRange] = useState({ range: "7d" });
+  const [logRange, setLogRange] = useState({ range: "7d" });
+  const [jobs, setJobs] = useState([]);
+  const [busy, setBusy] = useState(null);
+  const [errors, setErrors] = useState({ installs: "", logs: "" });
   const timers = useRef({});
-  const showToast = useToast();
-
   useEffect(() => () => Object.values(timers.current).forEach(clearTimeout), []);
-
-  function pollStatus(jobId) {
+  async function run(key, errorKey, task) {
+    setBusy(key);
+    setErrors((e) => ({ ...e, [errorKey]: "" }));
+    try {
+      await task();
+    } catch (err) {
+      setErrors((e) => ({ ...e, [errorKey]: errorMessage(err) }));
+    } finally {
+      setBusy(null);
+    }
+  }
+  const downloadJob = (job) => run(job.jobId, "installs", () => save(adminApi.downloadExportJob(job.jobId)));
+  const patchJob = (jobId, patch) => setJobs((current) => current.map((job) => (job.jobId === jobId ? { ...job, ...patch } : job)));
+  function poll(jobId) {
     timers.current[jobId] = setTimeout(async () => {
       try {
         const status = await adminApi.getExportJob(jobId);
-        setJobs((current) => current.map((job) => (job.jobId === jobId ? { ...job, ...status } : job)));
-        if (status.status === "queued" || status.status === "processing") {
-          pollStatus(jobId);
-        } else if (status.status === "done") {
-          showToast("Export ready");
-        }
+        patchJob(jobId, status);
+        if (isRunning(status)) poll(jobId);
+        else if (status.status === "done")
+          toast("Your downloads export is ready", { tone: "success", action: { label: "Download", onClick: () => downloadJob({ jobId }) } });
+        else if (status.status === "failed") toast(status.error || "The export failed", { tone: "error" });
       } catch (err) {
-        setError(errorMessage(err));
+        patchJob(jobId, { status: "failed", error: errorMessage(err) });
       }
     }, 2000);
   }
-
-  async function handleRequestExport() {
-    setRequesting(true);
-    setError("");
-    try {
-      const data = await adminApi.requestDownloadsExport(rangeParams);
-      setJobs((current) => [{ jobId: data.jobId, type: "downloads", status: "queued" }, ...current]);
-      pollStatus(data.jobId);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setRequesting(false);
-    }
-  }
-
-  async function handleSyncDownload() {
-    setSyncing(true);
-    setError("");
-    try {
-      const { blob, filename } = await adminApi.downloadsExportSync(rangeParams);
-      saveBlobAsFile(blob, filename);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setSyncing(false);
-    }
-  }
-
-  async function handleDownload(job) {
-    setDownloadingId(job.jobId);
-    setError("");
-    try {
-      const { blob, filename } = await adminApi.downloadExportJob(job.jobId);
-      saveBlobAsFile(blob, filename);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setDownloadingId(null);
-    }
-  }
-
+  const requestExport = () =>
+    run("request", "installs", async () => {
+      const data = await adminApi.requestDownloadsExport(range);
+      setJobs((current) => [{ jobId: data.jobId, status: "queued", label: rangeLabel(range), requestedAt: new Date() }, ...current]);
+      poll(data.jobId);
+    });
   return (
-    <div className="admin-panel">
-      <div>
-        <h2 className="headline-section">CSV exports</h2>
-        <p style={{ marginTop: 8 }}>Exports run as background jobs. Leave the page — the file waits here.</p>
-      </div>
-
-      <div className="inline-form">
-        <RangePicker options={RANGE_OPTIONS} onChange={setRangeParams} />
-        <button className="btn btn-primary" onClick={handleRequestExport} disabled={requesting}>
-          {requesting ? "Requesting…" : "New CSV export"}
-        </button>
-        <button className="btn btn-outline" onClick={handleSyncDownload} disabled={syncing}>
-          {syncing ? "Downloading…" : "Sync download"}
-        </button>
-      </div>
-      <p className="status-text">
-        "New CSV export" runs in the background for large ranges. "Sync download" streams the file
-        immediately instead — only use it for small ranges, the request blocks until it's done.
-      </p>
-
-      <ErrorMessage message={error} />
-
-      <div>
-        {jobs.map((job) => {
-          const running = job.status === "queued" || job.status === "processing";
-          const done = job.status === "done";
-          return (
-            <div key={job.jobId} className="offset-card export-job-row reveal" style={{ marginBottom: 12 }}>
-              <span className="export-job-icon">
-                <FileSpreadsheet size={20} />
-              </span>
-              <div className="export-job-body">
-                <strong>{job.fileName || `${job.type}-${job.jobId.slice(0, 8)}.csv.gz`}</strong>
-                <span className="eyebrow">
-                  {done
-                    ? `${(job.rowCount ?? 0).toLocaleString("en-IN")} rows`
-                    : job.status === "failed"
-                    ? job.error || "Failed"
-                    : "Running…"}
-                </span>
-                <span className="export-job-track">
-                  <span
-                    className={`export-job-fill ${done ? "is-done" : ""}`}
-                    style={{ width: done ? "100%" : running ? "55%" : "0%" }}
-                  />
-                </span>
-              </div>
-              <button
-                className="btn btn-small"
-                disabled={!done || downloadingId === job.jobId}
-                style={{ opacity: done ? 1 : 0.4 }}
-                onClick={() => handleDownload(job)}
-              >
-                {downloadingId === job.jobId ? "Downloading…" : "Download"}
-              </button>
-            </div>
-          );
-        })}
-      </div>
+    <div className="admin-body">
+      <section className="card admin-panel" aria-labelledby="admin-export-installs">
+        <ExportHead icon={FileSpreadsheet} id="admin-export-installs" title="Downloads"
+          sub="Every get or download made through hommer during the range, as a compressed CSV file." />
+        <div className="admin-export__controls">
+          <RangePicker value={range} onChange={setRange} label="Downloads export range" />
+          <div className="admin-export__actions">
+            <Button variant="primary" icon={Play} onClick={requestExport} loading={busy === "request"} disabled={!!busy}>Start export</Button>
+            <Button icon={Download} onClick={() => run("sync", "installs", () => save(adminApi.downloadsExportSync(range)))}
+              loading={busy === "sync"} disabled={!!busy}>
+              Download now
+            </Button>
+          </div>
+        </div>
+        <p className="admin-export__hint subtle">
+          <strong>Start export</strong> runs in the background, so it suits long ranges; the file appears below when it
+          is ready. <strong>Download now</strong> builds the file straight away and is best for short ranges.
+        </p>
+        <ErrorText text={errors.installs} />
+        {jobs.length ? (
+          <div className="admin-jobs">
+            <h3 className="admin-jobs__title">Background exports this session</h3>
+            <ul className="admin-jobs__list" role="list" aria-live="polite">
+              {jobs.map((job) => (
+                <JobRow key={job.jobId} job={job} busy={busy === job.jobId} disabled={!!busy} onDownload={() => downloadJob(job)} />
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </section>
+      <section className="card admin-panel" aria-labelledby="admin-export-logs">
+        <ExportHead icon={FileText} id="admin-export-logs" title="Activity log" sub="Server log entries during the range, as a CSV file." />
+        <div className="admin-export__controls">
+          <RangePicker value={logRange} onChange={setLogRange} label="Activity log export range" />
+          <div className="admin-export__actions">
+            <Button icon={Download} onClick={() => run("logs", "logs", () => save(adminApi.exportLogsCsv(logRange)))}
+              loading={busy === "logs"} disabled={!!busy}>
+              Download CSV
+            </Button>
+          </div>
+        </div>
+        <ErrorText text={errors.logs} />
+      </section>
     </div>
+  );
+}
+
+function JobRow({ job, busy, disabled, onDownload }) {
+  const running = isRunning(job);
+  const done = job.status === "done";
+  const failed = job.status === "failed";
+  const status = done
+    ? `${pluralize(job.rowCount ?? 0, "row")} · ready`
+    : failed ? job.error || "Export failed" : job.status === "processing" ? "Processing…" : "Queued…";
+  return (
+    <li className={`admin-job ${failed ? "is-failed" : ""}`}>
+      <span className="admin-export__icon admin-export__icon--sm" aria-hidden="true">
+        {done ? <FileSpreadsheet size={17} /> : <FileClock size={17} />}
+      </span>
+      <div className="admin-job__body">
+        <div className="admin-job__name">
+          Downloads · {job.label}
+          <span className="subtle admin-job__time">
+            {" "}· requested {job.requestedAt.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+          </span>
+        </div>
+        <div className={`admin-job__status ${failed ? "is-error" : ""}`}>{status}</div>
+        {running || done ? (
+          <span className={`admin-job__track ${running ? "is-running" : ""}`} aria-hidden="true"><span className="admin-job__fill" /></span>
+        ) : null}
+      </div>
+      <Button size="sm" icon={Download} onClick={onDownload} disabled={!done || disabled} loading={busy}>Download</Button>
+    </li>
   );
 }

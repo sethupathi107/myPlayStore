@@ -1,0 +1,23 @@
+{
+ "slug": "neo-backup",
+ "name": "Neo-Backup",
+ "category": "Developer Tools",
+ "summary": "The open-source tool to backup your apps and data",
+ "description": "Make and restore backups of apps on your device and save app data to a user-accessible location. Supports backing up and restoring single or multiple apps.\n\nPart of Neo Applications.\n\nFork of OAndBackup bringing support for new Android versions and updated looks.\n\nHelp translate it on Weblate: https://hosted.weblate.org/engage/oandbackupx/.\n\nRequires root: Because it copies files from /data/data, /data/app and /system/app.\n\nStatus: Beta",
+ "developer": "NeoApplications",
+ "license": "AGPL-3.0",
+ "sourceUrl": "https://github.com/NeoApplications/Neo-Backup",
+ "website": null,
+ "stars": 3955,
+ "version": "8.4.0-1",
+ "releasedAt": "2026-11-27T13:51:13Z",
+ "apkSizeBytes": 10376177,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © NeoApplications contributors, from https://github.com/NeoApplications/Neo-Backup (AGPL-3.0)."
+}

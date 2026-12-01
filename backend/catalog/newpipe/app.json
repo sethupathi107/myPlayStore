@@ -1,0 +1,23 @@
+{
+ "slug": "newpipe",
+ "name": "NewPipe",
+ "category": "Video",
+ "summary": "A free lightweight YouTube frontend for Android.",
+ "description": "NewPipe does not use any Google framework libraries, or the YouTube API. It only parses the website in order to gain the information it needs. Therefore this app can be used on devices without Google Services installed. Also, you don't need a YouTube account to use NewPipe, and it's FLOSS.",
+ "developer": "TeamNewPipe",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/TeamNewPipe/NewPipe",
+ "website": "https://newpipe.net",
+ "stars": 41052,
+ "version": "v0.29.3",
+ "releasedAt": "2026-11-10T09:52:10Z",
+ "apkSizeBytes": 16980865,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © TeamNewPipe contributors, from https://github.com/TeamNewPipe/NewPipe (GPL-3.0)."
+}

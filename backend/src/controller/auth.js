@@ -1,538 +1,175 @@
+import { Router } from "express";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { User , Session } from "../sequelize/config/database.js";
+import sequelize, { User, Session } from "../sequelize/config/database.js";
 import { logger } from "../utils/logger.js";
-import sequelize from "../sequelize/config/database.js";
-import mailQueue from "../utils/mailQueue.js";
+import { mailQueue } from "../utils/redis.js";
+import { auth, handle, rateLimiter } from "../utils/http.js";
+import v from "../utils/validators.js";
 
-const JWT_SECRET = process.env.JWT_SECRET;
-const REFRESH_SECRET = process.env.REFRESH_SECRET;
-const RESET_SECRET = process.env.RESET_SECRET;
-const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY;
-const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY;
-const RESET_TOKEN_EXPIRY = process.env.RESET_TOKEN_EXPIRY;
+const { JWT_SECRET, REFRESH_SECRET, RESET_SECRET, ACCESS_TOKEN_EXPIRY, REFRESH_TOKEN_EXPIRY, RESET_TOKEN_EXPIRY } = process.env;
+const accessToken = ({ id, email, role }) => jwt.sign({ id, email, role }, JWT_SECRET, { expiresIn: ACCESS_TOKEN_EXPIRY });
 
-function generateAccessToken(user) {
-    return jwt.sign(
-        {
-            id: user.id,
-            email: user.email,
-            role: user.role,
-        },
-        JWT_SECRET,
-        {
-            expiresIn: ACCESS_TOKEN_EXPIRY
-        }
-    );
+// Issues an access + refresh token pair and stores the refresh token as a session.
+async function startSession(user, transaction) {
+    const refreshToken = jwt.sign({ id: user.id, email: user.email }, REFRESH_SECRET, { expiresIn: REFRESH_TOKEN_EXPIRY });
+    const expireAt = new Date();
+    expireAt.setHours(expireAt.getHours() + 1);
+    await Session.create({ userId: user.id, token: refreshToken, expireAt }, { transaction });
+    return { accessToken: accessToken(user), refreshToken };
 }
 
-function generateRefreshToken(user) {
-    return jwt.sign(
-        {
-            id: user.id,
-            email: user.email
-        },
-        REFRESH_SECRET,
-        {
-            expiresIn: REFRESH_TOKEN_EXPIRY
-        }
-    );
-}
-
-
-async function signin(req,res) {
+async function mail(name, to, subject, text) {
     try {
-        const { email, password } = req.body;
-
-        if (!email || !password) {
-            return res.status(400).json({
-                message: "Email and password are required"
-            });
-        }
-
-        const user = await User.findOne({
-            where:{email:email}
-        })
-
-        if (!user) {
-            return res.status(401).json({
-                message: "Invalid email or password"
-            });
-        } 
-
-        const passwordMatch = await bcrypt.compare(
-            password,
-            user.password
-        );
-
-        if (!passwordMatch) {
-            return res.status(401).json({
-                message: "Invalid email or password"
-            });
-        }
-        const user1 = {
-            id:user.id,
-            email:user.email,
-            role:user.role
-        };
-
-        const accessToken = generateAccessToken(user1);
-        const refreshToken = generateRefreshToken(user1);
-
-        const expiresAt = new Date();
-        expiresAt.setHours(expiresAt.getHours() + 1);
-        
-        await Session.create({
-            userId:user.id,
-            token:refreshToken,
-            expireAt:expiresAt
-        })
-
-        logger.info(`User ${user.id} signed in`);
-
-        res.json({
-            message: "Sign in successful 1",
-            accessToken,
-            refreshToken
-        });
-
-        try {
-            await mailQueue.add("login-notification", {
-                to: user.email,
-                subject: "New login detected",
-                text: `Hi, you just logged in at ${new Date().toISOString()}. If this wasn't you, please secure your account.`,
-            });
-        } catch (error) {
-            logger.error("Failed to enqueue login email: ", error.message);
-        }
-
+        await mailQueue.add(name, { to, subject, text });
     } catch (error) {
-        logger.error(error.stack || error.message);
-
-        res.status(500).json({
-            message: "Internal server error"
-        });
+        logger.error("Failed to enqueue login email: ", error.message);
     }
 }
 
-
-async function signup(req,res){
-    try {
-        const { name, email, password } = req.body;
-        
-        if (!name || !email || !password) {
-            return res.status(400).json({
-                message: "Name, email and password are required"
-            });
-        }
-        
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const {user,accessToken,refreshToken} = await sequelize.transaction(async(t)=>{
-            // role is never taken from the request body - signup only ever
-            // creates a "user" account. Promoting someone to admin still
-            // requires hand-editing the DB (see CONTEXT.md).
-            const user = await User.create({ username:name, email : email, password : hashedPassword, role: "user" },{transaction:t});
-
-    
-            const newUser = {
-                id: user.id,
-                email,
-                role: user.role,
-            };
-     
-            const accessToken = generateAccessToken(newUser);
-            const refreshToken = generateRefreshToken(newUser);
-            const expiresAt = new Date();
-            expiresAt.setHours(expiresAt.getHours() + 1);
-    
-            await Session.create({userId:user.id,token:refreshToken,expireAt:expiresAt },{transaction:t})
-            return {user,accessToken, refreshToken};
-        })
-        const { password:_password, ...safeUser } = user.toJSON();
-        
-
-        logger.info(`User ${user.id} signed up`);   
-
-        res.status(201).json({
-            safeUser,
-            message: "User registered successfully",
-            accessToken,
-            refreshToken
-        });
-
-        try {
-            await mailQueue.add("signUp-notification", {
-                to: user.email,
-                subject: "New user",
-                text: `Hi, this is just new user to the playstore world`,
-            });
-        } catch (error) {
-            logger.error("Failed to enqueue login email: ", error.message);
-        }
-
-    } catch (error) {
-        logger.error(error.stack || error.message);
-
-        // @sequelize/core wraps the pg unique-violation as a
-        // SequelizeUniqueConstraintError whose own `.code` is undefined -
-        // the actual pg code ("23505") only lives on `error.cause` (the
-        // deprecated `.parent`/`.original` also carry it). Only `email` has
-        // a unique constraint on the User model, so a collision here always
-        // means "email already exists".
-        if (error.name === "SequelizeUniqueConstraintError" || error.cause?.code === "23505") {
-            return res.status(409).json({
-                message: "Email already exists"
-            });
-        }
-
-        res.status(500).json({
-            message: "Internal server error",
-        });
-    }
-}
- 
-
-
-async function refreshToken(req,res) {
-    try {
-        const { refreshToken } = req.body;
-
-        if (!refreshToken) {
-            return res.status(400).json({
-                message: "Refresh token is required"
-            }); 
-        }
-
-        console.log(refreshToken);
-
-        const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
-
-        const result = await User.findOne({
-            where:{ email:decoded.email }
-        })
-        if (!result) {
-            return res.status(401).json({
-                message: "Invalid refresh token"
-            });
-        }
-
-        const result1 = await Session.findOne({
-            where:{userId : result.id , token:refreshToken}
-        })
-        
-        if (!result1) {
-            return res.status(401).json({
-                message: "token expired login again"
-            });
-        }
-
-        const accessToken = generateAccessToken({id:result.id,email:result.email,role:result.role});
-
-        res.json({
-            accessToken
-        });
-
-    } catch (error) {
-        logger.error(error.stack || error.message);
-        return res.status(403).json({
-            message: "Invalid or expired refresh token"
-        });
-    }
+// The user (and, with `withSession`, the stored session) behind a refresh token; sends the 401 itself.
+async function fromRefreshToken(refreshToken, res, withSession) {
+    const { email } = jwt.verify(refreshToken, REFRESH_SECRET);
+    const user = await User.findOne({ where: { email } });
+    if (!user) return void res.status(401).json({ message: "Invalid refresh token" });
+    if (!withSession) return { user };
+    const session = await Session.findOne({ where: { userId: user.id, token: refreshToken } });
+    if (!session) return void res.status(401).json({ message: "token expired login again" });
+    return { user, session };
 }
 
+const logged = (status, message) => (error, res) => {
+    logger.error(error.stack || error.message);
+    res.status(status).json({ message });
+    return true;
+};
 
-async function logout(req,res) {
-    try {
-        const { refreshToken } = req.body;
+const signin = handle(async (req, res) => {
+    const { email, password } = req.body;
+    const user = await User.findOne({ where: { email } });
+    if (!user || !(await bcrypt.compare(password, user.password))) return res.status(401).json({ message: "Invalid email or password" });
+    const tokens = await startSession(user);
+    logger.info(`User ${user.id} signed in`);
+    res.json({ message: "Sign in successful 1", ...tokens });
+    await mail("login-notification", user.email, "New login detected", `Hi, you just logged in at ${new Date().toISOString()}. If this wasn't you, please secure your account.`);
+});
 
-        if (!refreshToken) {
-            return res.status(400).json({
-                message: "Refresh token is required"
-            });
-        }
-        const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
-        const result = await User.findOne({
-            where:{ email:decoded.email }
-        })
-        if (!result) {
-            return res.status(401).json({
-                message: "Invalid refresh token"
-            });
-        }
-        const result1 = await Session.findOne({
-            where:{userId : result.id , token:refreshToken}
-        })
-        if (!result1) {
-            return res.status(401).json({
-                message: "token expired login again"
-            });
-        }
-        await result1.destroy();
-        
-        res.json({
-            message: "Logged out successfully"
-        });
+const signup = handle(async (req, res) => {
+    const { name, email, password } = req.body;
+    const hashedPassword = await bcrypt.hash(password, 10);
+    // role is never taken from the request: signup only creates "user" accounts.
+    const { user, tokens } = await sequelize.transaction(async (transaction) => {
+        const user = await User.create({ username: name, email, password: hashedPassword, role: "user" }, { transaction });
+        return { user, tokens: await startSession(user, transaction) };
+    });
+    const { password: _password, ...safeUser } = user.toJSON();
+    logger.info(`User ${user.id} signed up`);
+    res.status(201).json({ safeUser, message: "User registered successfully", ...tokens });
+    await mail("signUp-notification", user.email, "New user", "Hi, this is just new user to the playstore world");
+}, (error, res) => {
+    logger.error(error.stack || error.message);
+    // The pg unique-violation code lives on error.cause; only email is unique on Users.
+    const duplicate = error.name === "SequelizeUniqueConstraintError" || error.cause?.code === "23505";
+    res.status(duplicate ? 409 : 500).json({ message: duplicate ? "Email already exists" : "Internal server error" });
+    return true;
+});
 
-    } catch (error) {
-        logger.error(error.stack || error.message);
+const refreshToken = handle(async (req, res) => {
+    const found = await fromRefreshToken(req.body.refreshToken, res, true);
+    if (found) res.json({ accessToken: accessToken(found.user) });
+}, logged(403, "Invalid or expired refresh token"));
 
-        res.status(500).json({
-            message: "Internal server error"
-        });
-    }
+const logout = handle(async (req, res) => {
+    const found = await fromRefreshToken(req.body.refreshToken, res, true);
+    if (!found) return;
+    await found.session.destroy();
+    res.json({ message: "Logged out successfully" });
+});
+
+const logoutAll = handle(async (req, res) => {
+    const found = await fromRefreshToken(req.body.refreshToken, res);
+    if (!found) return;
+    await Session.destroy({ where: { userId: found.user.id } });
+    logger.info(`User ${found.user.id} logged out from all devices`);
+    res.json({ message: "Logged out from all devices" });
+}, (error, res) => res.status(403).json({ message: "Invalid or expired refresh token" }));
+
+// Same answer whether or not the account exists, so this can't be used to find out who has one.
+const FORGOT_REPLY = { message: "If an account exists for that email, a reset link is on its way." };
+const forgotPassword = handle(async (req, res) => {
+    const { email } = req.body;
+    const user = await User.findOne({ where: { email } });
+    if (!user) return res.json(FORGOT_REPLY);
+    const resetToken = jwt.sign({ id: user.id, email }, RESET_SECRET, { expiresIn: RESET_TOKEN_EXPIRY });
+    await Session.create({ userId: user.id, token: resetToken });
+    logger.info(`User ${user.id} requested a password reset`);
+    res.json(FORGOT_REPLY);
+    await mail("login-notification", user.email, "password change request", `new password request at ${new Date().toISOString()} ${resetToken}`);
+});
+
+const resetPassword = handle(async (req, res) => {
+    const { resetToken, newPassword } = req.body;
+    const user = await User.findOne({ where: { email: jwt.verify(resetToken, RESET_SECRET).email } });
+    if (!user || !(await Session.findOne({ where: { token: resetToken } }))) return res.status(403).json({ message: "Invalid or expired reset token" });
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await sequelize.transaction(async (transaction) => {
+        user.password = hashedPassword;
+        await user.save({ transaction });
+        await Session.destroy({ where: { userId: user.id }, transaction });
+    });
+    logger.info(`User ${user.id} reset their password`);
+    res.json({ message: "Password reset successful. Please sign in again" });
+}, logged(403, "Invalid or expired reset token"));
+
+// The signed-in user if `password` matches; otherwise sends the 404/401 itself.
+async function checkPassword(req, res, password, wrongMessage) {
+    const user = await User.findOne({ where: { id: req.user.id } });
+    if (!user) return void res.status(404).json({ message: "User not found" });
+    if (!(await bcrypt.compare(password, user.password))) return void res.status(401).json({ message: wrongMessage });
+    return user;
 }
 
+const deleteAccount = handle(async (req, res) => {
+    const user = await checkPassword(req, res, req.body.password, "Incorrect password");
+    if (!user) return;
+    await sequelize.transaction((transaction) => user.destroy({ transaction }));
+    logger.info(`User ${user.id} deleted their account`);
+    res.json({ message: "Account deleted successfully" });
+});
 
-async function logoutAll(req,res) {
-    try {
-        const { refreshToken } = req.body;
+// In-app password change (knows the current one); other sessions stay signed in.
+const changePassword = handle(async (req, res) => {
+    const user = await checkPassword(req, res, req.body.currentPassword, "Current password is incorrect");
+    if (!user) return;
+    user.password = await bcrypt.hash(req.body.newPassword, 10);
+    await user.save();
+    logger.info(`User ${user.id} changed their password`);
+    res.json({ message: "Password changed successfully" });
+});
 
-        if (!refreshToken) {
-            return res.status(400).json({
-                message: "Refresh token is required"
-            });
-        }
+// Sign-in/signup have no user yet, so they are throttled per IP (after validation, so typos don't use the quota).
+const limit = rateLimiter({
+    windowMs: Number(process.env.RATE_LIMIT_AUTH_WINDOW_MS) || 60 * 1000,
+    maxRequests: Number(process.env.RATE_LIMIT_AUTH_MAX) || 5,
+    keyPrefix: "rate-limit:auth:",
+    message: "Too many sign-in/signup attempts. Please try again in a minute.",
+});
+// Reset emails are also capped per address, so nobody can flood one inbox from many IPs.
+const limitPerEmail = rateLimiter({
+    windowMs: 15 * 60 * 1000,
+    maxRequests: 3,
+    keyPrefix: "rate-limit:forgot:",
+    keyGenerator: (req) => req.body.email,
+    message: "Too many reset requests for this email. Please try again later.",
+});
 
-        const decoded = jwt.verify(refreshToken, REFRESH_SECRET);
-
-        const result = await User.findOne({
-            where:{ email:decoded.email }
-        })
-
-        if (!result) {
-            return res.status(401).json({
-                message: "Invalid refresh token"
-            });
-        }
-
-        await Session.destroy({
-            where:{userId : result.id}
-        });
-
-        logger.info(`User ${result.id} logged out from all devices`);
-
-        res.json({
-            message: "Logged out from all devices"
-        });
-
-    } catch (error) {
-        return res.status(403).json({
-            message: "Invalid or expired refresh token"
-        });
-    }
-}
-
-
-async function forgotPassword(req,res) {
-    try {
-        const { email } = req.body;
-
-        if (!email) {
-            return res.status(400).json({
-                message: "Email is required"
-            });
-        }
-
-        const user = await User.findOne({
-            where:{ email:email }
-        })
-
-        if (!user) {
-            return res.status(404).json({
-                message: "User not found"
-            });
-        }
-
-        const resetToken = jwt.sign(
-            {
-                id:user.id,
-                email:email
-            },
-            RESET_SECRET,
-            {
-                expiresIn: RESET_TOKEN_EXPIRY
-            }
-        );
-
-        await Session.create({
-            userId : user.id,
-            token:resetToken,
-        })
-
-
-        logger.info(`User ${user.id} requested a password reset`);
-
-        res.json({
-            message: "Reset token generated. and send it to user mail",
-        });
-        try {
-            await mailQueue.add("login-notification", {
-                to: user.email,
-                subject: "password change request",
-                text: `new password request at ${new Date().toISOString()} ${resetToken}`,
-            });
-        } catch (error) {
-            logger.error("Failed to enqueue login email: ", error.message);
-        }
-
-    } catch (error) {
-        logger.error(error.stack || error.message);
-
-        res.status(500).json({
-            message: "Internal server error"
-        });
-    }
-}
-
-
-async function resetPassword(req,res) {
-    try {
-        const { resetToken, newPassword } = req.body;
-
-        if (!resetToken || !newPassword) {
-            return res.status(400).json({
-                message: "Reset token and new password are required"
-            });
-        }
-
-        const decoded = jwt.verify(resetToken, RESET_SECRET);
-
-        const user = await User.findOne({
-            where:{ email:decoded.email }
-        })
-
-        if (!user) {
-            return res.status(403).json({
-                message: "Invalid or expired reset token"
-            });
-        }
-
-        const reset = await Session.findOne({
-            where:{token:resetToken}
-        })
-
-        if (!reset) {
-            return res.status(403).json({
-                message: "Invalid or expired reset token"
-            });
-        }
-
-        const hashedPassword = await bcrypt.hash(newPassword, 10);
-
-        await sequelize.transaction(async (t) => {
-            user.password = hashedPassword;
-            await user.save({ transaction: t });
-
-            await Session.destroy({
-                where: { userId: user.id },
-                transaction: t
-            });
-        });
-
-        logger.info(`User ${user.id} reset their password`);
-
-        res.json({
-            message: "Password reset successful. Please sign in again"
-        });
-
-    } catch (error) {
-        logger.error(error.stack || error.message);
-        return res.status(403).json({
-            message: "Invalid or expired reset token"
-        });
-    }
-}
-async function deleteAccount(req,res){
-    try{
-        const{password }=req.body;
-        if(!password){
-            return res.status(400).json({
-                message:"Password is required"
-            })
-        }
-        const user = await User.findOne({
-            where:{id:req.user.id}
-        });
-        if(!user){
-            return res.status(404).json({
-                message:"User not found"
-            });
-        }
-
-        const passwordMatch = await bcrypt.compare(password,user.password);
-        if(!passwordMatch){
-            return res.status(401).json({
-                message:"Incorrect password"
-            })
-        }
-
-        await sequelize.transaction(async(t)=>{{
-            await user.destroy({transaction:t});
-        }})
-
-        logger.info(`User ${user.id} deleted their account`);
-
-        res.json({
-            message: "Account deleted successfully"
-        });
-    } catch (error) {
-        logger.error(error.stack || error.message);
-
-        res.status(500).json({
-            message: "Internal server error"
-        });
-    }
-}
-
-/**
- * PATCH /v1/sign/change-password  (auth required)
- * Body: {currentPassword, newPassword}. Unlike forgot/reset-password (which
- * exist for someone who is locked out and needs an emailed token), this is
- * the in-app "I know my password, just want a new one" path - confirm the
- * current one, hash and store the new one. Doesn't touch other sessions;
- * use /sign/logout-all separately if you also want to sign out elsewhere.
- */
-async function changePassword(req,res){
-    try{
-        const { currentPassword, newPassword } = req.body;
-
-        if(!currentPassword || !newPassword){
-            return res.status(400).json({
-                message:"Current password and new password are required"
-            });
-        }
-
-        const user = await User.findOne({ where:{ id:req.user.id } });
-        if(!user){
-            return res.status(404).json({ message:"User not found" });
-        }
-
-        const passwordMatch = await bcrypt.compare(currentPassword, user.password);
-        if(!passwordMatch){
-            return res.status(401).json({ message:"Current password is incorrect" });
-        }
-
-        user.password = await bcrypt.hash(newPassword, 10);
-        await user.save();
-
-        logger.info(`User ${user.id} changed their password`);
-
-        res.json({ message: "Password changed successfully" });
-    } catch (error) {
-        logger.error(error.stack || error.message);
-        res.status(500).json({ message: "Internal server error" });
-    }
-}
-
-export default {
-    signin,
-    signup,
-    refreshToken,
-    logout,
-    logoutAll,
-    forgotPassword,
-    resetPassword,
-    changePassword,
-    deleteAccount
-}
+export default Router()
+    .post("/signup", v.signup, limit, signup)
+    .post("/signin", v.signin, limit, signin)
+    .post("/refresh-token", v.refreshToken, refreshToken)
+    .post("/logout", v.refreshToken, logout)
+    .post("/logout-all", v.refreshToken, logoutAll)
+    .post("/forgot-password", v.forgotPassword, limit, limitPerEmail, forgotPassword)
+    .post("/reset-password", v.resetPassword, resetPassword)
+    .delete("/delete-account", auth, v.deleteAccount, deleteAccount)
+    .patch("/change-password", auth, v.changePassword, changePassword);

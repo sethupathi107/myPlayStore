@@ -1,0 +1,23 @@
+{
+ "slug": "android-money-manager-ex",
+ "name": "Money Manager Ex",
+ "category": "Finance",
+ "summary": "Manage your finances on-the-go, encrypted for security, sync via your storage",
+ "description": "A simple and easy-to-use application to manage personal finances, bank accounts, family budget, and more. The main goal is to provide a mobile implementation for an application we love to use on our desktop, Money Manager EX.\n\nFeatures\n\n- Management of single transactions\n\n- Account, payee, category, and currency management\n\n- Cloud storage-based synchronization, including:\n\n  - Cloud storage such as Google Drive and Nextcloud\n\n  - Sync services like Syncthing\n\n- Support for SQLCipher encryption\n\n- Compatibility with Desktop MMEX\n\n- Repeating transactions\n\n- Charts for reports",
+ "developer": "moneymanagerex",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/moneymanagerex/android-money-manager-ex",
+ "website": "http://android.moneymanagerex.org/",
+ "stars": 727,
+ "version": "5.5.15",
+ "releasedAt": "2026-11-01T12:37:14Z",
+ "apkSizeBytes": 33042938,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © moneymanagerex contributors, from https://github.com/moneymanagerex/android-money-manager-ex (GPL-3.0)."
+}

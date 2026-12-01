@@ -1,0 +1,23 @@
+{
+ "slug": "imagetoolbox",
+ "name": "Image Toolbox",
+ "category": "Photography",
+ "summary": "Edit, create & convert images with powerful AI — your all-in-one studio",
+ "description": "✨ Image Toolbox ✨\n\nPowerful all-in-one image editor, AI toolkit and format converter for creators and power users.\n\nNote: This is only a partial list of features. Full list is available in the README.\n\nCore Features\n\n• Batch processing\n\n• 310+ filters + custom filter chains (share via QR)\n\n• File encryption/decryption (100+ algorithms)\n\n• EXIF editing/deleting\n\n• Load images from the internet\n\n• Background removal (manual + AI models)\n\n• Markup layers (stickers, text, shapes)\n\n• Advanced drawing tools (pen, neon, highlighter, warp, pixelation, blur, spot healing)\n\n• Flexible resizing (adaptive, aspect ratio, limits, multiple algorithms)\n\n• Quality compression & size reduction\n\nAI Tools\n\n• 81 ready AI models\n\n• Upscale, denoise, colorize, enhance\n\nOCR (Text from Images)\n\n• 120+ languages\n\n• Fast / Standard / Best modes\n\n• Batch extraction\n\n• Write results to files or EXIF\n\nConversion & Media\n\n• HEIF, HEIC, AVIF, WEBP, JPEG, PNG, JXL, TIFF, QOI, ICO\n\nPDF & Documents\n\n• PDF → Images\n\n• Images → PDF\n\n• Document scanning\n\nImage Tools\n\n• Stitching, stacking, splitting\n\n• Batch cutting\n\n• Raster → SVG tracing\n\n• Collages (2–10 images, 180+ layouts)\n\n• Watermarking (text, image, timestamp, steganography)\n\nBarcodes\n\n• Create & scan 13 formats (QR, Aztec, Data Matrix, EAN, Code 128, PDF417, UPC)\n\n• Share as images",
+ "developer": "T8RIN",
+ "license": "Apache-2.0",
+ "sourceUrl": "https://github.com/T8RIN/ImageToolbox",
+ "website": null,
+ "stars": 15858,
+ "version": "4.2.0",
+ "releasedAt": "2026-09-04T20:59:32Z",
+ "apkSizeBytes": 99700122,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © T8RIN contributors, from https://github.com/T8RIN/ImageToolbox (Apache-2.0)."
+}

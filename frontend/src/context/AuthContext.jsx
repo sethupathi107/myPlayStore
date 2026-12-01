@@ -1,67 +1,42 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import {
-  authApi,
-  decodeToken,
-  getAccessToken,
-  getRefreshToken,
-  saveTokens,
-  clearTokens,
-} from "../api";
-
-// Holds "who is logged in" for the whole app, backed by the JWT stored in
-// localStorage. The token itself already tells us {id, email, role}, so we
-// just decode it instead of asking the backend for a separate profile.
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { AUTH_EVENT, authApi, clearTokens, decodeToken, getAccessToken, getRefreshToken, saveTokens } from "../api";
 
 const AuthContext = createContext(null);
+const EVENTS = ["storage", AUTH_EVENT];
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(() => {
-    const token = getAccessToken();
-    return token ? decodeToken(token) : null;
-  });
-
-  // Keep `user` in sync if the token changes in another tab.
+  const [user, setUser] = useState(() => decodeToken(getAccessToken()));
   useEffect(() => {
-    function handleStorageChange() {
-      const token = getAccessToken();
-      setUser(token ? decodeToken(token) : null);
-    }
-    window.addEventListener("storage", handleStorageChange);
-    return () => window.removeEventListener("storage", handleStorageChange);
+    const sync = () => setUser(decodeToken(getAccessToken()));
+    EVENTS.forEach((name) => window.addEventListener(name, sync));
+    return () => EVENTS.forEach((name) => window.removeEventListener(name, sync));
   }, []);
-
-  async function signup(name, email, password) {
-    const data = await authApi.signup(name, email, password);
-    saveTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
-    setUser(decodeToken(data.accessToken));
-    return data;
-  }
-
-  async function login(email, password) {
-    const data = await authApi.signin(email, password);
-    saveTokens({ accessToken: data.accessToken, refreshToken: data.refreshToken });
-    setUser(decodeToken(data.accessToken));
-    return data;
-  }
-
-  async function logout() {
-    const refreshToken = getRefreshToken();
-    try {
-      if (refreshToken) await authApi.logout(refreshToken);
-    } catch {
-      // Even if the server call fails, still log the user out locally.
-    }
-    clearTokens();
-    setUser(null);
-  }
-
-  const value = { user, isAdmin: user?.role === "admin", signup, login, logout };
-
+  const actions = useMemo(() => {
+    const start = (data) => {
+      saveTokens(data);
+      setUser(decodeToken(data.accessToken));
+      return data;
+    };
+    const end = () => {
+      clearTokens();
+      setUser(null);
+    };
+    return {
+      signup: (name, email, password) => authApi.signup(name, email, password).then(start),
+      login: (email, password) => authApi.signin(email, password).then(start),
+      logout: async () => {
+        const refreshToken = getRefreshToken();
+        try {
+          if (refreshToken) await authApi.logout(refreshToken);
+        } catch {
+        }
+        end();
+      },
+      logoutAll: () => authApi.logoutAll(getRefreshToken()).then(end),
+    };
+  }, []);
+  const value = useMemo(() => ({ user, isAdmin: user?.role === "admin", ...actions }), [user, actions]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) throw new Error("useAuth must be used inside <AuthProvider>");
-  return context;
-}
+export const useAuth = () => useContext(AuthContext);

@@ -1,0 +1,23 @@
+{
+ "slug": "termux-app",
+ "name": "Termux",
+ "category": "Developer Tools",
+ "summary": "Terminal emulator app with a large set of command line utilities",
+ "description": "Termux is a terminal emulator application enhanced with a large set of command line utilities ported to Android OS. The main goal is to bring a Linux command line experience to users of mobile devices with no rooting or other special setup required.\n\n* Enjoy the Bash and Zsh shells.\n* Edit files with nano and vim.\n* Access servers over SSH.\n* Compile C/C++ code with clang.\n* Use the Python console as a pocket calculator.\n* Check out projects with Git and Subversion.\n* Run text-based games with frotz.\n\nAt first start a small base system is being configured. The GNU Bash, Coreutils, Findutils and other core utilities are available out-of-box. Additionally, we provide more than 1000 other packages installable by using the 'pkg' utility which currently is a frontend for the 'apt' package manager. All provided software has been patched and compiled with Android NDK to provide max compatibility with Android OS.\n\nTo learn more about application usage tips and tricks, long-press anywhere on the terminal and select the Help menu option to access Termux Wiki. This resource is also accessible directly in a web browser: https://wiki.termux.com/wiki/Main_Page.",
+ "developer": "termux",
+ "license": "NOASSERTION",
+ "sourceUrl": "https://github.com/termux/termux-app",
+ "website": "https://f-droid.org/en/packages/com.termux",
+ "stars": 66075,
+ "version": "v0.118.3",
+ "releasedAt": "2025-05-22T22:47:26Z",
+ "apkSizeBytes": 32250911,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © termux contributors, from https://github.com/termux/termux-app (NOASSERTION)."
+}

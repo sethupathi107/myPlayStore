@@ -1,0 +1,23 @@
+{
+ "slug": "fossify-calculator-beta",
+ "name": "Fossify Calculator Beta",
+ "category": "Utilities",
+ "summary": "Simple and open-source calculator for quick and easy calculations",
+ "description": "Introducing Fossify Calculator – your versatile and efficient tool for all your calculation needs. Enjoy a stylish, modern design paired with powerful functionality, perfect for both simple calculations and more complex tasks.\n\n📶 OFFLINE FUNCTIONALITY:\n\nFossify Calculator operates entirely offline without needing internet permissions. Use it anytime, anywhere, and experience enhanced privacy, security, and stability.\n\n🌐 MULTIPLE FUNCTIONS:\n\nWhether you need to multiply, divide, or calculate roots and powers, Fossify Calculator has got you covered. It's designed for everyday calculations and more advanced operations, making it a reliable tool for a variety of mathematical needs.\n\n📳 CUSTOMIZABLE SETTINGS:\n\nTailor your experience with customizable settings. Toggle vibrations on button presses, prevent your phone from sleeping while using the app, and adjust the interface to your liking.\n\n🔒 PRIVACY AND SECURITY:\n\nYour privacy is paramount. Fossify Calculator does not collect or share any user information with third parties. Use the app with peace of mind, knowing your data is secure.\n\n📊 OPERATIONS HISTORY:\n\nAccess a history of your calculations for quick reference. Easily browse through recent operations to review or continue your work.\n\n🎨 PERSONALIZED EXPERIENCE:\n\nPersonalize your calculator with customizable colors. Adjust text and background colors to match your style and preferences, creating a visually appealing and easy-to-use interface.\n\n🌐 OPEN-SOURCE TRANSPARENCY:\n\nFossify Calculator is fully open-source, offering transparency and security. Access the source code for audits, ensuring a trustworthy and reliable tool.\n\nExperience a new level of efficiency and customization with Fossify Calculator. Download now and elevate your calculation experience.\n\nExplore more Fossify apps: https://www.fossify.org\n\nOpen-Source Code: https://www.github.com/FossifyOrg\n\nJoin the community on Reddit: https://www.reddit.com/r/Fossify\n\nConnect on Telegram: https://t.me/Fossify",
+ "developer": "FossifyOrg",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/FossifyOrg/Calculator",
+ "website": "https://www.fossify.org",
+ "stars": 472,
+ "version": "1.4.0",
+ "releasedAt": "2026-01-30T20:48:02Z",
+ "apkSizeBytes": 7047681,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © FossifyOrg contributors, from https://github.com/FossifyOrg/Calculator (GPL-3.0)."
+}

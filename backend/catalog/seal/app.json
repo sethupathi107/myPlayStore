@@ -1,0 +1,23 @@
+{
+ "slug": "seal",
+ "name": "Seal",
+ "category": "Video",
+ "summary": "Video/Audio downloader designed and themed with Material You",
+ "description": "Features\nDownload videos and audio files from video platforms supported by yt-dlp\nEmbed metadata and video thumbnail into extracted audio files\nDownload all videos in the playlist with one click\nUse embedded aria2c as external downloader for all your downloads\nEmbed subtitles into downloaded videos\nExecute custom yt-dlp commands with templates\nManage in-app downloads and custom command templates\nEasy to use and user-friendly\nMaterial Design 3 style UI, with dynamic color theme",
+ "developer": "JunkFood02",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/JunkFood02/Seal",
+ "website": null,
+ "stars": 31197,
+ "version": "v1.13.1",
+ "releasedAt": "2024-10-16T17:00:00Z",
+ "apkSizeBytes": 40611853,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © JunkFood02 contributors, from https://github.com/JunkFood02/Seal (GPL-3.0)."
+}

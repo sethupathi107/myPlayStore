@@ -1,0 +1,23 @@
+{
+ "slug": "feeder",
+ "name": "Feeder",
+ "category": "Productivity",
+ "summary": "An awesome Libre and Open Source RSS feed reader",
+ "description": "Feeder is an open source feed reader (RSS/Atom/JSONFeed) for Android created in 2014.\n\nWith Feeder you can read the latest news and posts from your favorite sites.\n\nFeeder does NOT sync with usual remote backends so no account registration of any kind is necessary.\n\nFeeder is free to use and runs locally on your device. Your data is 100% private.\n\nFeatures\n\n• Parses HTML and displays it in a native TextView\n\n• Offline reading\n\n• Background synchronization\n\n• Notifications\n\n• OPML Import/Export\n\n• Handy access to enclosure links\n\n• Material design\n\nFull changelog is available on GitHub.",
+ "developer": "spacecowboy",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/spacecowboy/Feeder",
+ "website": null,
+ "stars": 3158,
+ "version": "2.26.0",
+ "releasedAt": "2026-11-22T21:12:10Z",
+ "apkSizeBytes": 64665838,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © spacecowboy contributors, from https://github.com/spacecowboy/Feeder (GPL-3.0)."
+}

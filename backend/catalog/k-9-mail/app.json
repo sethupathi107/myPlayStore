@@ -1,0 +1,23 @@
+{
+ "slug": "k-9-mail",
+ "name": "K-9 Mail",
+ "category": "Productivity",
+ "summary": "Full-featured email client",
+ "description": "K-9 Mail is an open source email client that works with basically every email provider.\n\nFeatures\n\n* Supports multiple accounts\n* Unified Inbox\n* Privacy-friendly (no tracking whatsoever, only connects to your email provider)\n* Automatic background synchronization or push notifications\n* Local and server-side search\n* OpenPGP email encryption (PGP/MIME)\n\nInstall the app OpenKeychain: Easy PGP to encrypt/decrypt your emails using OpenPGP.\n\nSupport\n\nIf you're having trouble with K-9 Mail, ask for help in our support forum.\n\nWant to help?\n\nK-9 Mail is a community developed project. If you're interested in helping to improve the app, please join us!\nYou can find our bug tracker, source code, and wiki at https://github.com/thunderbird/thunderbird-android.\nWe're always happy to welcome new developers, designers, documenters, translators, bug triagers and friends.",
+ "developer": "thunderbird",
+ "license": "Apache-2.0",
+ "sourceUrl": "https://github.com/thunderbird/thunderbird-android",
+ "website": "https://thunderbird.net/mobile",
+ "stars": 14325,
+ "version": "THUNDERBIRD_26_0",
+ "releasedAt": "2026-12-01T02:48:51Z",
+ "apkSizeBytes": 11754664,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © thunderbird contributors, from https://github.com/thunderbird/thunderbird-android (Apache-2.0)."
+}

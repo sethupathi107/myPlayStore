@@ -1,0 +1,23 @@
+{
+ "slug": "netguard",
+ "name": "NetGuard",
+ "category": "Security & Privacy",
+ "summary": "A simple way to block access to the internet per application",
+ "description": "NetGuard provides simple and advanced ways to block access to the internet - no root required.\n\nApplications and addresses can individually be allowed or denied access to your Wi-Fi and/or mobile connection.\n\nBlocking access to the internet can help:\n\n• reduce your data usage\n• save your battery\n• increase your privacy\n\nFeatures:\n\n• Simple to use\n• No root required\n• 100% open source\n• No calling home\n• No tracking or analytics\n• No advertisements\n• Actively developed and supported\n• Android 5.1 and later supported\n• IPv4/IPv6 TCP/UDP supported\n• Tethering supported\n• Optionally allow when screen on\n• Optionally block when roaming\n• Optionally block system applications\n• Optionally notify when an application accesses the internet\n• Optionally record network usage per application per address\n• Material design theme with light and dark theme\n\nPRO features:\n\n• Log all outgoing traffic; search and filter access attempts; export PCAP files to analyze traffic\n• Allow/block individual addresses per application\n• New application notifications; configure NetGuard directly from the notification\n• Display network speed graph in a status bar notification\n• Select from five additional themes in both light and dark version\n\nThere is no other no-root firewall offering all these features.\n\nIf you have a question or problem, you can send an e-mail to marcel+netguard@faircode.eu\n\nIf you like to help people less fluent in English, you can help translate NetGuard in your language\n\nIf you like to test new features, you can participate in the test program\n\nAll required permissions are described here",
+ "developer": "M66B",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/M66B/NetGuard",
+ "website": "http://www.netguard.me/",
+ "stars": 4044,
+ "version": "2.337",
+ "releasedAt": "2026-08-01T21:29:40Z",
+ "apkSizeBytes": 3222200,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © M66B contributors, from https://github.com/M66B/NetGuard (GPL-3.0)."
+}

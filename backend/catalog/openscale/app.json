@@ -1,0 +1,23 @@
+{
+ "slug": "openscale",
+ "name": "openScale",
+ "category": "Health & Fitness",
+ "summary": "Open-source weight and body metrics tracker, with support for Bluetooth scales",
+ "description": "Monitor and track your weight, BMI, body fat, body water, muscle and other body metrics in an open source app that:\n* has an easy to use user interface with graphs,\n* doesn't require you to create an account,\n* can be configured to only show the metrics you care about, and\n* respects your privacy and lets you decide what to do with your data.\n\nBluetooth scales\n\nopenScale has built-in support for a number of Bluetooth (BLE or \"smart\") scales from  many manufacturers, e.g. Beurer, Sanitas, Yunmai, Xiaomi, etc. (see model list below). Together with our users we constantly improve and extend the set of supported scales and in many cases pick up where the original app falls short.\n\nFor scales without Bluetooth, or Bluetooth scales not (yet) supported by openScale, measurements can be manually entered in a quick and easy way.\n\nPrivacy\n\nThis app has no ads and requests no unnecessary permissions. The location permission is only needed to find a Bluetooth scale. Once found the permission can be revoked (or never granted if Bluetooth isn't used).\n\nSupported metrics\n\nWeight, BMI (body mass index), body water, muscle, LBM (lean body mass), body fat, bone mass, waist circumference, waist-to-height ratio, hip circumference, waist-hip ratio, visceral fat, chest circumference, thigh circumference, biceps circumference, neck circumference, body fat caliper, BMR (basal metabolic rate), TDEE (Total Daily Energy Expenditure), Calories and custom metrics. Each entry can also have an optional comment.\n\nNote: don't worry if you think the list is too long: metrics you don't use can be disabled and hidden.\n\nOther features\n\n- Resizable widget to show the latest measurement on the home screen\n- Configure your weight unit: kg, lb or st\n- Set a goal to help keep your diet\n- Displays all your data on a chart and in a table to track your progress\n- Evaluates measurements and gives a quick visual feedback to show you if you're within or outside the recommended range given your age, sex, height etc.\n- Import or export your data from/into a CSV (comma separated value) file\n- Supports body fat, body water and lean body mass estimations based on scientific publications. Useful if your scale doesn't support those measurements.\n- Support for multiple users\n- Support for assisted weighing (e.g. for babies or pets)\n- Support for people with amputations\n- Partially or fully translated\n- Optional dark theme selectable\n\nSupported Bluetooth scales\n\n- Custom made Bluetooth scale\n- Beurer BF700, BF710, BF800, BF105, BF720, BF600, BF850 and BF950\n- Digoo DG-S038H\n- Excelvan CF369BLE\n- Exingtech Y1\n- Hesley (Yunchen)\n- MGB\n- Medisana BS444, BS440\n- Runtastic Libra\n- Sanitas SBF70, SBF77\n- Silvercrest SBF75\n- Xiaomi Mi scale v1 and v2\n- Yunmai Mini and SE\n- iHealth HS3\n- Easy Home 64050\n- and many more\n\nPlease see https://github.com/oliexdev/openScale/wiki/Supported-scales-in-openScale for the full list and the level of support for each scale.\n\nSupport\n\nIf you find a bug, have an idea on how to improve openScale or have a question, please visit the openScale project page on GitHub: https://github.com/oliexdev/openScale",
+ "developer": "oliexdev",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/oliexdev/openScale",
+ "website": null,
+ "stars": 2697,
+ "version": "v3.1.4",
+ "releasedAt": "2026-10-31T12:26:23Z",
+ "apkSizeBytes": 31462159,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © oliexdev contributors, from https://github.com/oliexdev/openScale (GPL-3.0)."
+}

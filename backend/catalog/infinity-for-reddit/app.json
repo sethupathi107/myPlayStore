@@ -1,0 +1,23 @@
+{
+ "slug": "infinity-for-reddit",
+ "name": "Infinity for Reddit",
+ "category": "Communication",
+ "summary": "A beautiful, feature-rich Reddit client.",
+ "description": "Infinity is a beautiful, feature-rich app that offers a smooth Reddit browsing experience. It is partially free and ad-less; it allows anonymous browsing for free and a subscription is only required when you want to login; you can browse Reddit without interruptions or distractions. Built by a passionate university student, Infinity is open source. Please check out, support or contribute to the project at https://github.com/Docile-Alligator/Infinity-For-Reddit!\n\nA subreddit for this app is available: https://www.reddit.com/r/Infinity_For_Reddit/\n\nHighlighted features:\n\nLazy mode\n\nAutomatic scrolling of posts enables you to enjoy amazing content without moving your thumb.\n\nMulti-account support\n\nSwitch to different accounts instantaneously.\n\nNight theme\n\nBeautifully designed night theme\n\nHighlighted feature\n\nLazy mode: Automatic scrolling of posts enables you to enjoy amazing posts without moving your thumb.\n\nFeatures:\n\n• Browsing posts\n\n• View comments\n\n• Expand and collapse comments section\n\n• Vote posts and comments\n\n• Save posts\n\n• Write comments\n\n• Edit comments and delete comments\n\n• Submit posts (text, link, image and video)\n\n• Edit posts (mark and unmark NSFW and spoiler and edit flair) and delete posts\n\n• See all the subscribed subreddits and followed users\n\n• View the messages\n\n• Get notifications of unread messages\n\n• And much more!",
+ "developer": "Docile-Alligator",
+ "license": "AGPL-3.0",
+ "sourceUrl": "https://github.com/Docile-Alligator/Infinity-For-Reddit",
+ "website": "https://play.google.com/store/apps/details?id=ml.docilealligator.infinityforreddit.plus",
+ "stars": 5552,
+ "version": "v8.4.0",
+ "releasedAt": "2026-11-19T13:59:43Z",
+ "apkSizeBytes": 20082276,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © Docile-Alligator contributors, from https://github.com/Docile-Alligator/Infinity-For-Reddit (AGPL-3.0)."
+}

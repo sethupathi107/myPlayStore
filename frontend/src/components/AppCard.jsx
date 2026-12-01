@@ -1,51 +1,50 @@
-import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { Star } from "lucide-react";
 import { AppIcon } from "./AppIcon";
 import { InstallButton } from "./InstallButton";
-import { imagesApi } from "../api";
-import { withMockCatalogFields } from "../lib/mockApi";
+import { formatCompact } from "../lib/format";
 
-// A single app row, used across Discover, Search, My apps and Category
-// pages. Real fields (name/description/category) pass through as-is;
-// tagline/rating are deterministic stand-ins until the catalog grows those
-// columns (see lib/mockApi.js).
-export function AppCard({ app: rawApp }) {
-  const app = withMockCatalogFields(rawApp);
-  const initial = app.name?.[0]?.toUpperCase() || "?";
-  const [iconUrl, setIconUrl] = useState(null);
-
-  useEffect(() => {
-    if (!app.iconImageId) {
-      setIconUrl(null);
-      return;
-    }
-    let cancelled = false;
-    // imagesApi caches and shares this object URL across every card using
-    // the same icon, so it's never revoked here - revoking on this card's
-    // unmount would break the <img> for any other card still showing it.
-    imagesApi
-      .getObjectUrl(app.id, app.iconImageId)
-      .then((url) => {
-        if (!cancelled) setIconUrl(url);
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, [app.id, app.iconImageId]);
-
+export function AppCard({ app, variant = "row", rank, showInstall = variant === "row", subtitle, meta, onNavigate }) {
+  const row = variant === "row";
+  const stars = formatCompact(app.githubStars);
+  const secondLine =
+    subtitle !== undefined ? subtitle : row ? app.summary || app.developerName : app.categoryName || app.developerName || (variant === "compact" && app.summary);
+  const metaContent =
+    meta !== undefined ? (
+      meta
+    ) : row ? (
+      <>
+        {app.categoryName ? <span>{app.categoryName}</span> : null}
+        {stars ? <StarCount value={stars} /> : null}
+      </>
+    ) : variant === "tile" && stars ? (
+      <StarCount value={stars} />
+    ) : null;
   return (
-    <Link to={`/apps/${app.id}`} className="app-row">
-      <AppIcon seed={app.id || app.name} letter={initial} iconUrl={iconUrl} />
-      <div className="app-row-body">
-        <span className="app-row-name">{app.name}</span>
-        <span className="app-row-tagline">{app.description || app.tagline}</span>
-        <span className="app-row-meta">
-          <span>{app.categoryName || app.category?.name || "Uncategorized"}</span>
-          <span>★ {app.rating}</span>
-        </span>
+    <article className={`app-card app-card--${variant}`}>
+      {rank != null ? <span className="app-card__rank tabular">{rank}</span> : null}
+      <AppIcon app={app} size={variant === "tile" ? 72 : variant === "compact" ? 40 : 56} />
+      <div className="app-card__body">
+        <h3 className="app-card__name">
+          <Link to={`/apps/${app.id}`} className="app-card__link" onClick={onNavigate}>{app.name}</Link>
+        </h3>
+        {secondLine ? <p className="app-card__sub">{secondLine}</p> : null}
+        {metaContent ? <div className="app-card__meta">{metaContent}</div> : null}
       </div>
-      <InstallButton app={app} size="small" />
-    </Link>
+      {showInstall ? (
+        <div className="app-card__action">
+          <InstallButton app={app} size="sm" variant="soft" />
+        </div>
+      ) : null}
+    </article>
   );
 }
+
+export const StarCount = ({ value, short = false, className = "" }) => (
+  <span className={`star-count ${className}`} title={`${value} stars on GitHub`}>
+    <Star size={13} aria-hidden="true" />
+    <span className="tabular">{value}</span>
+    <span className="visually-hidden"> stars</span>
+    <span className={short ? "visually-hidden" : "star-count__src"}> on GitHub</span>
+  </span>
+);

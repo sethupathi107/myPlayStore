@@ -1,0 +1,23 @@
+{
+ "slug": "app-manager",
+ "name": "App Manager",
+ "category": "Developer Tools",
+ "summary": "A fully-featured package manager for android.",
+ "description": "App Manager began by merging the features of App_packages Info (formerly Application Info), ClassyShark3xodus, Activity Launcher and Watt into a single app with material design and dark mode to give a modern look and feel.\n\nGeneral features\n\n• Fully reproducible, copylefted libre software (GPLv3+)\n• Material 3 with dynamic colours\n• Display as much information as possible in the main page\n• List activities, broadcast receivers, services, providers, app ops, permissions, signatures, shared libraries, etc. of an application\n• Launch activities and services\n• Create shortcuts of activities\n• Intercept activities\n• Scan for trackers and libraries in apps and list (all or only) tracking classes (and their code dump)\n• View/save the manifest of an app\n• Display app usage, data usage (mobile and Wi-Fi), and app storage info (requires “Usage Access” permission)\n• Install/uninstall APK files (including APKS, APKM and XAPK with OBB files)\n• Share APK files\n• Back up/restore APK files\n• Batch operations\n• Single-click operations\n• Logcat viewer, manager and exporter\n• Profiles\n• Debloater\n• Code editor\n• File manager\n• Simple terminal emulator\n• Open an app in Aurora Store or in your favourite F-Droid client\n• Sign APK files with custom signatures before installing\n• Backup encryption: OpenPGP via OpenKeychain, RSA, ECC (hybrid encryption with AES) and AES.\n• Track foreground UI components\n\nRoot/ADB-only features\n\n• Revoke runtime (AKA dangerous) and development permissions\n• Change the mode of an app op\n• Display/kill/force-stop running apps or processes\n• Clear app data or app cache\n• View/change net policy\n• Control battery optimization\n• Freeze/unfreeze apps\n\nRoot-only features\n\n• Block any activities, broadcast receivers, services, or providers of an app with native import/export as well as Watt and Blocker import support\n• View/edit/delete shared preferences of any app\n• Back up/restore apps with data, rules and extras (such as permissions, battery optimization, SSAID, etc.)\n• View system configurations including blacklisted or whitelisted apps, permissions, etc.\n• View/change SSAID.\n\n…and many more! This single app combines the features of 5 or 6 apps any tech-savvy person needs!\n\nSee the instructions page within the app for more information on how to use the app.",
+ "developer": "MuntashirAkon",
+ "license": "NOASSERTION",
+ "sourceUrl": "https://github.com/MuntashirAkon/AppManager",
+ "website": "http://muntashir.dev/AppManager/",
+ "stars": 9772,
+ "version": "v4.1.1",
+ "releasedAt": "2026-09-04T11:52:33Z",
+ "apkSizeBytes": 28270163,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © MuntashirAkon contributors, from https://github.com/MuntashirAkon/AppManager (NOASSERTION)."
+}

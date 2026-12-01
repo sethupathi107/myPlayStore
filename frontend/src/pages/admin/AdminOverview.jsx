@@ -1,206 +1,151 @@
-import { useEffect, useState } from "react";
-import { adminApi, saveBlobAsFile, errorMessage } from "../../api";
-import { Loading, ErrorMessage } from "../../components/Loading";
-import { RangePicker } from "../../components/RangePicker";
-import { CountUp } from "../../components/CountUp";
-import { PieChart } from "../../components/PieChart";
+import { useState } from "react";
+import { Activity, ArrowRight, ChartColumn } from "lucide-react";
+import { adminApi } from "../../api";
+import { Button, EmptyState, ErrorState, LoadingRegion, Skeleton, Stat } from "../../components";
+import { useCatalog } from "../../lib/catalog";
+import { daysSince, formatCount, formatRelative, pluralize } from "../../lib/format";
+import { usePageTitle } from "../../lib/hooks";
+import { useAsync } from "../../features/admin/useAsync";
+import { RangePicker, shortDate } from "../../features/admin/RangePicker";
+import { CategoryBars, DailyBars, PanelTitles } from "../../features/admin/charts";
 
-const RANGE_OPTIONS = [
-  { value: "7d", label: "Last 7 days" },
-  { value: "30d", label: "Last 30 days" },
-  { value: "custom", label: "Custom range" },
-];
+const UUID = /([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i;
+const logMessage = (text, names) =>
+  String(text || "").split(UUID).map((part, i) => i % 2 ? (
+    <span key={i} className={names.get(part) ? "admin-log__name" : "admin-log__id"} title={part}>{names.get(part) || `…${part.slice(-5)}`}</span>
+  ) : part);
 
-// A real day of bulk-seeded/simulated traffic can be orders of magnitude
-// bigger than everything around it (e.g. 57,656 vs a normal day's ~100) -
-// even a log scale still reads as "one huge bar, everything else tiny"
-// when the gap is this extreme. Scaling against the second-highest day
-// instead of the true max gives every normal day real visual variation;
-// the one outlier just pins at 100% ("off the scale"), which is honest -
-// its real number is still right there on hover.
-function referenceMax(points) {
-  const sorted = [...points.map((p) => p.count)].sort((a, b) => b - a);
-  return Math.max(sorted[1] ?? sorted[0] ?? 1, 1);
+function logTime(iso) {
+  const d = new Date(iso);
+  const time = d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  return d.toDateString() === new Date().toDateString() ? time : `${d.toLocaleDateString("en-US", { month: "short", day: "numeric" })}, ${time}`;
 }
 
-function barHeightPercent(count, refMax) {
-  if (refMax <= 0) return 6;
-  return Math.min(100, Math.max(6, (count / refMax) * 85));
-}
-
-export function AdminOverview() {
-  const [activity, setActivity] = useState(null);
-  const [appsByCategory, setAppsByCategory] = useState(null);
-  const [downloadsByCategory, setDownloadsByCategory] = useState(null);
-  const [logs, setLogs] = useState([]);
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summaryError, setSummaryError] = useState("");
-  const [exporting, setExporting] = useState(false);
-
-  const [history, setHistory] = useState(null);
-  const [historyParams, setHistoryParams] = useState({ range: "7d" });
-  const [historyLoading, setHistoryLoading] = useState(true);
-  const [historyError, setHistoryError] = useState("");
-
-  useEffect(() => {
-    let cancelled = false;
-    setSummaryLoading(true);
-    setSummaryError("");
-
-    Promise.all([
-      adminApi.activity(),
-      adminApi.appsByCategory(),
-      adminApi.downloadsByCategory(),
-      adminApi.logs(20),
-    ])
-      .then(([activityData, appsData, downloadsData, logsData]) => {
-        if (cancelled) return;
-        setActivity(activityData);
-        setAppsByCategory(appsData);
-        setDownloadsByCategory(downloadsData);
-        setLogs(logsData);
-      })
-      .catch((err) => !cancelled && setSummaryError(errorMessage(err)))
-      .finally(() => !cancelled && setSummaryLoading(false));
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  useEffect(() => {
-    let cancelled = false;
-    setHistoryLoading(true);
-    setHistoryError("");
-
-    adminApi
-      .downloadsHistory(historyParams)
-      .then((data) => !cancelled && setHistory(data))
-      .catch((err) => !cancelled && setHistoryError(errorMessage(err)))
-      .finally(() => !cancelled && setHistoryLoading(false));
-
-    return () => {
-      cancelled = true;
-    };
-  }, [historyParams]);
-
-  async function handleExportLogs() {
-    setExporting(true);
-    try {
-      const { blob, filename } = await adminApi.exportLogsCsv({ range: "7d" });
-      saveBlobAsFile(blob, filename);
-    } catch (err) {
-      setSummaryError(errorMessage(err));
-    } finally {
-      setExporting(false);
-    }
-  }
-
+export default function AdminOverview() {
+  usePageTitle("Admin · Overview");
+  const { apps, appsById } = useCatalog();
+  const [range, setRange] = useState({ range: "7d" });
+  const activity = useAsync(() => adminApi.activity(), []);
+  const history = useAsync(() => adminApi.downloadsHistory(range), [range.range, range.from, range.to]);
+  const installsByCategory = useAsync(() => adminApi.downloadsByCategory(), []);
+  const appsByCategory = useAsync(() => adminApi.appsByCategory(), []);
+  const logs = useAsync(() => adminApi.logs(100), []);
+  const a = activity.data;
+  const newAccounts = a?.users?.filter((u) => daysSince(u.createdAt) <= 7).length ?? 0;
+  const uploaded = apps.filter((app) => app.applicationURL && app.applicationURL !== "external").length;
+  const recentLogs = (logs.data || []).filter((log) => !/^Executing \(/.test(log.message || "")).slice(0, 14);
+  const names = new Map([
+    ...[...appsById.values()].map((app) => [app.id, app.name]),
+    ...(a?.users || []).filter((u) => u.email).map((u) => [u.id, u.email]),
+  ]);
   return (
-    <div className="admin-panel">
-      <span className="eyebrow">Admin · last 14 days</span>
-
-      {summaryLoading && <Loading text="Loading dashboard…" />}
-      <ErrorMessage message={summaryError} />
-
-      {activity && (
-        <div className="kpi-grid reveal">
-          <div className="stat-block stat-cobalt">
-            <span className="eyebrow">Total downloads</span>
-            <span className="stat-block-value">
-              <CountUp value={activity.totalDownloads} />
-            </span>
-          </div>
-          <div className="stat-block stat-mint">
-            <span className="eyebrow">Active customers</span>
-            <span className="stat-block-value">
-              <CountUp value={activity.totalUsers} />
-            </span>
-          </div>
-          <div className="stat-block stat-yellow">
-            <span className="eyebrow">Apps live</span>
-            <span className="stat-block-value">
-              <CountUp value={activity.totalApps} />
-            </span>
-          </div>
-        </div>
-      )}
-
-      <section>
-        <div className="page-header">
-          <h2 className="headline-section">Downloads per day</h2>
-          <div className="inline-form">
-            <span className="tag">Redis · cached</span>
-            <RangePicker options={RANGE_OPTIONS} onChange={setHistoryParams} />
-          </div>
-        </div>
-
-        {historyLoading && <Loading text="Loading chart…" />}
-        <ErrorMessage message={historyError} />
-
-        {history && (
-          <div className="bar-chart-scroll">
-            <div className="bar-chart" style={{ minWidth: history.data.length * 54 }}>
-              {history.data.map((point, i) => (
-                <div key={point.date} className="bar-chart-column">
-                  <div className="bar-chart-bar-area">
-                    <div
-                      className="bar-chart-bar"
-                      style={{
-                        height: `${barHeightPercent(point.count, referenceMax(history.data))}%`,
-                        animationDelay: `${i * 35}ms`,
-                      }}
-                    >
-                      <div className="bar-chart-tooltip">
-                        {point.date}
-                        <br />
-                        {point.count} download{point.count === 1 ? "" : "s"}
-                      </div>
-                    </div>
-                  </div>
-                  <span className="bar-chart-label">{point.date.slice(5)}</span>
-                </div>
-              ))}
-            </div>
+    <div className="admin-body">
+      <section aria-label="Key figures">
+        {activity.error ? (
+          <ErrorState size="sm" title="Couldn't load store figures" error={activity.error} onRetry={activity.reload} />
+        ) : !a ? (
+          <LoadingRegion label="Loading store figures" className="admin-kpis">
+            {[0, 1, 2, 3].map((i) => (
+              <div key={i} className="stat stat--card"><Skeleton width="50%" height={13} /><Skeleton width="40%" height={30} /></div>
+            ))}
+          </LoadingRegion>
+        ) : (
+          <div className="admin-kpis">
+            <Stat variant="card" label="Downloads via hommer" value={formatCount(a.totalDownloads)} hint="All time" />
+            <Stat variant="card" label="Accounts" value={formatCount(a.totalUsers)}
+              hint={newAccounts ? `${formatCount(newAccounts)} joined in the last 7 days` : null} />
+            <Stat variant="card" label="Apps in the store" value={formatCount(a.totalApps)}
+              hint={uploaded ? `${pluralize(uploaded, "app")} published by developers` : null} />
+            <Stat variant="card" label="Categories" value={appsByCategory.data ? formatCount(appsByCategory.data.categories.length) : null} />
           </div>
         )}
       </section>
-
-      {downloadsByCategory && (
-        <section>
-          <h2 className="headline-section">Downloads by category</h2>
-          <div style={{ marginTop: 16 }}>
-            <PieChart data={downloadsByCategory.categories} centerLabel="Downloads" />
-          </div>
-        </section>
-      )}
-
-      {appsByCategory && (
-        <section>
-          <h2 className="headline-section">Apps by category</h2>
-          <div style={{ marginTop: 16 }}>
-            <PieChart data={appsByCategory.categories} centerLabel="Apps" />
-          </div>
-        </section>
-      )}
-
-      <section>
-        <div className="page-header">
-          <h2 className="headline-section">Activity log</h2>
-          <button className="btn btn-outline btn-small" onClick={handleExportLogs} disabled={exporting}>
-            {exporting ? "Exporting…" : "Export CSV"}
-          </button>
+      <section className="card admin-panel" aria-labelledby="admin-days-title">
+        <div className="admin-panel__head">
+          <PanelTitles id="admin-days-title" title="Downloads per day">
+            {history.data ? (
+              <p className="admin-panel__sub">
+                <span className="tabular">{pluralize(history.data.totalDownloads, "download")}</span> ·{" "}
+                {shortDate(history.data.from)} – {shortDate(history.data.to, true)}
+              </p>
+            ) : null}
+          </PanelTitles>
+          <RangePicker value={range} onChange={setRange} label="Downloads per day range" />
         </div>
-        <div className="activity-log">
-          {logs.map((log) => (
-            <div key={log.id} className="activity-row">
-              <span className="activity-time">{new Date(log.createdAt).toLocaleString()}</span>
-              <span>{log.message}</span>
-              <span className="activity-tag">LOG</span>
+        {history.error ? (
+          <ErrorState size="sm" title="Couldn't load downloads" error={history.error} onRetry={history.reload} />
+        ) : !history.data ? (
+          <LoadingRegion label="Loading downloads per day"><Skeleton height={248} radius="md" /></LoadingRegion>
+        ) : (
+          <div className={history.loading ? "admin-stale" : ""} aria-busy={history.loading || undefined}>
+            {history.data.totalDownloads === 0 ? (
+              <EmptyState size="sm" as="h3" icon={ChartColumn} title="No downloads in this range">
+                Downloads show up here as soon as someone gets an app.
+              </EmptyState>
+            ) : (
+              <DailyBars points={history.data.data} />
+            )}
+          </div>
+        )}
+      </section>
+      <div className="admin-split">
+        <CategoryPanel id="admin-installs-cat" title="Downloads by category" state={installsByCategory}
+          total={installsByCategory.data?.totalDownloads} unit="download" showZero />
+        <CategoryPanel id="admin-apps-cat" title="Apps by category" state={appsByCategory} total={appsByCategory.data?.totalApps} unit="app" />
+      </div>
+      <section className="card admin-panel" aria-labelledby="admin-log-title">
+        <div className="admin-panel__head">
+          <PanelTitles id="admin-log-title" title="Recent activity"><p className="admin-panel__sub">The latest entries in the server log.</p></PanelTitles>
+          <Button size="sm" iconRight={ArrowRight} to="/admin/exports">Exports</Button>
+        </div>
+        {logs.error ? (
+          <ErrorState size="sm" title="Couldn't load the activity log" error={logs.error} onRetry={logs.reload} />
+        ) : !logs.data ? (
+          <LoadingRegion label="Loading activity">
+            <div className="admin-log">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div key={i} className="admin-log__row"><Skeleton width={72} height={12} /><Skeleton width={`${50 + ((i * 13) % 40)}%`} height={12} /></div>
+              ))}
             </div>
-          ))}
-        </div>
+          </LoadingRegion>
+        ) : recentLogs.length === 0 ? (
+          <EmptyState size="sm" as="h3" icon={Activity} title="No activity yet" />
+        ) : (
+          <ol className="admin-log" role="list">
+            {recentLogs.map((log) => (
+              <li key={log.id} className="admin-log__row">
+                <time className="admin-log__time subtle tabular" dateTime={log.createdAt} title={formatRelative(log.createdAt)}>{logTime(log.createdAt)}</time>
+                <span className="admin-log__msg">{logMessage(log.message, names)}</span>
+              </li>
+            ))}
+          </ol>
+        )}
       </section>
     </div>
+  );
+}
+
+function CategoryPanel({ id, title, state, total, unit, showZero = false }) {
+  return (
+    <section className="card admin-panel" aria-labelledby={id}>
+      <PanelTitles id={id} title={title}>
+        {total != null ? (
+          <p className="admin-panel__sub tabular">
+            {pluralize(total, unit)} across {pluralize(state.data.categories.filter((c) => c.count > 0).length, "category", "categories")}
+          </p>
+        ) : null}
+      </PanelTitles>
+      {state.error ? (
+        <ErrorState size="sm" title={`Couldn't load ${title.toLowerCase()}`} error={state.error} onRetry={state.reload} />
+      ) : !state.data ? (
+        <LoadingRegion label={`Loading ${title.toLowerCase()}`}>
+          <div className="admin-cats__list">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} height={20} width={`${92 - i * 14}%`} />)}</div>
+        </LoadingRegion>
+      ) : total === 0 ? (
+        <EmptyState size="sm" as="h3" icon={ChartColumn} title={`No ${unit}s yet`} />
+      ) : (
+        <CategoryBars rows={state.data.categories} unit={unit} showZero={showZero} />
+      )}
+    </section>
   );
 }

@@ -1,0 +1,23 @@
+{
+ "slug": "element-classic",
+ "name": "Element Classic",
+ "category": "Communication",
+ "summary": "Previous generation Element",
+ "description": "Element Classic is the previous-generation of Element mobile app. Friends, family and communities should use the free and open source Element X app which is faster, easier to use, and more powerful. New users of public sector organisations, enterprises and professional teams users should use the Element Pro app that is built for work and organisations. Element Classic is available at least until the end of 2025 and will receive critical security updates but no further enhancements or new features.",
+ "developer": "element-hq",
+ "license": "AGPL-3.0",
+ "sourceUrl": "https://github.com/element-hq/element-android",
+ "website": "https://element.io/",
+ "stars": 3743,
+ "version": "v1.6.66",
+ "releasedAt": "2026-09-25T12:39:09Z",
+ "apkSizeBytes": 70997433,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © element-hq contributors, from https://github.com/element-hq/element-android (AGPL-3.0)."
+}

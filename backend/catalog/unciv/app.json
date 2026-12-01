@@ -1,0 +1,23 @@
+{
+ "slug": "unciv",
+ "name": "Unciv",
+ "category": "Games",
+ "summary": "Open source 4X civilization-building game",
+ "description": "An open-source reimplementation of the most famous civilization-building game ever - fast, small, no ads, free forever!\n\nBuild your civilization, research technologies, expand your cities and defeat your foes!\n\nRequests? Bugs? Want to help development? Todo list for the application is https://github.com/yairm210/Unciv/issues\n\nQuestions? Comments? Join us on discord at https://discord.gg/bjrB4Xw ;)\n\nWant to help translating the game into your language? See https://yairm210.github.io/Unciv/Translating/Translating/\n\nThe world awaits! Will you build your civilization into an empire that will stand the test of time?\n\nThe 'have full network access' permission is required for user-initiated downloads and the multiplayer feature. All other listed permissions are included automatically by the API used to implement multiplayer turn notifications. Network permissions are used to list mods, download mods, download music and to upload/download multiplayer games. No other internet communication is initiated by Unciv.",
+ "developer": "yairm210",
+ "license": "MPL-2.0",
+ "sourceUrl": "https://github.com/yairm210/Unciv",
+ "website": null,
+ "stars": 11685,
+ "version": "5.0.4",
+ "releasedAt": "2026-11-30T12:54:24Z",
+ "apkSizeBytes": 27654433,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © yairm210 contributors, from https://github.com/yairm210/Unciv (MPL-2.0)."
+}

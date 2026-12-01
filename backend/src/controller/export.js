@@ -1,314 +1,162 @@
+import { Router } from "express";
 import fs from "fs";
 import zlib from "node:zlib";
 import { randomUUID } from "node:crypto";
 import { Op } from "@sequelize/core";
+import pg from "pg";
 import { to as copyTo } from "pg-copy-streams";
-import exportQueue from "../utils/exportQueue.js";
-import pgReplicaPool from "../utils/pgReplicaPool.js";
-import { acquireExportSlot, releaseExportSlot } from "../utils/exportLimiter.js";
 import { ExportJob } from "../sequelize/config/database.js";
 import { logger } from "../utils/logger.js";
+import { redis, exportQueue } from "../utils/redis.js";
+import { handle, dateRange } from "../utils/http.js";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-const ALLOWED_TYPES = ["downloads"];
-
-function resolveDateRange(query) {
-    const { range, from, to } = query;
-
-    if (from || to) {
-        if (!from || !to) {
-            const err = new Error("Both 'from' and 'to' are required for a custom range");
-            err.status = 400;
-            throw err;
-        }
-        const fromDate = new Date(from);
-        const toDate = new Date(to);
-        if (isNaN(fromDate) || isNaN(toDate)) {
-            const err = new Error("'from'/'to' must be valid dates (e.g. 2026-09-01)");
-            err.status = 400;
-            throw err;
-        }
-        toDate.setHours(23, 59, 59, 999);
-        return { from: fromDate, to: toDate, label: `${from}_${to}` };
-    }
-
-    const days = range === "30d" ? 30 : 7;
-    const toDate = new Date();
-    const fromDate = new Date(toDate.getTime() - days * DAY_MS);
-    return { from: fromDate, to: toDate, label: `${days}d` };
+// Export reads go to REPLICA_DATABASE_URL when set; no replica exists yet, so it falls back to the primary (loudly).
+if (!process.env.REPLICA_DATABASE_URL) {
+    logger.error("REPLICA_DATABASE_URL is not set - export reads are falling back to the primary database (DATABASE_URL) instead of a replica.");
 }
+export const pgReplicaPool = new pg.Pool({ connectionString: process.env.REPLICA_DATABASE_URL || process.env.DATABASE_URL });
+pgReplicaPool.on("error", (err) => logger.error(`pg replica pool error: ${err.message}`));
 
+// COPY can't bind parameters; the bounds are ISO strings of already-parsed Dates, never raw request text.
+export const copyDownloads = (from, to) => copyTo(`COPY (
+    SELECT i.id, i."createdAt" AS "downloadedAt", u.username, u.email AS "userEmail", a.name AS "appName", c.name AS "category"
+    FROM "Installeds" i
+    JOIN "Users" u ON u.id = i."userId"
+    JOIN "Applications" a ON a.id = i."applicationId"
+    LEFT JOIN "Categories" c ON c.id = a."categoryId"
+    WHERE i."createdAt" BETWEEN '${from.toISOString()}' AND '${to.toISOString()}'
+    ORDER BY i."createdAt" ASC
+) TO STDOUT WITH (FORMAT csv, HEADER true)`);
 
+// Sync-export slots: Redis sorted sets (global + per user) whose scores are expiry times, so a crashed export's slot
+// frees itself. Prune + check + reserve runs as one Lua script so two requests can't take the last slot.
+const ACQUIRE_SCRIPT = `
+redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', ARGV[1])
+redis.call('ZREMRANGEBYSCORE', KEYS[2], '-inf', ARGV[1])
+if redis.call('ZCARD', KEYS[2]) > 0 then return 'USER_BUSY' end
+if redis.call('ZCARD', KEYS[1]) >= tonumber(ARGV[3]) then return 'GLOBAL_BUSY' end
+redis.call('ZADD', KEYS[1], ARGV[2], ARGV[4])
+redis.call('ZADD', KEYS[2], ARGV[2], ARGV[4])
+return 'OK'`;
+const GLOBAL_KEY = "export:active:global";
 const SYNC_MAX_GLOBAL_CONCURRENCY = Number(process.env.EXPORT_SYNC_MAX_CONCURRENCY) || 3;
-const SYNC_SLOT_TTL_MS = 10 * 60 * 1000; // safety net: a slot self-expires after 10 min even if release() is never called
+const SYNC_SLOT_TTL_MS = 10 * 60 * 1000;
 
-/**
- * GET /v1/admin/export/downloads-sync?range=7d  (or ?from=&to=)
- *
- * The ORIGINAL synchronous path: streams the CSV.gz directly back on this
- * same request via COPY -> gzip -> res, gated by exportLimiter.js's
- * per-user + global Redis slot limiter. Kept alongside the async job
- * queue (POST /downloads) rather than replacing it - use this one for a
- * quick, small, "I want it right now" export; use the async one when the
- * range is large enough that holding this request open for minutes would
- * be risky (proxy/browser timeouts, a long-lived DB transaction tied to a
- * live connection). See requestExport below for that path.
- */
+// GET /downloads-sync?range=7d (or ?from=&to=) - streams COPY -> gzip -> response right away, one per user and
+// a few server-wide. For large ranges use the async job (POST /downloads) instead.
 async function exportDownloadsSync(req, res) {
-    let dateRange;
-    try {
-        dateRange = resolveDateRange(req.query);
-    } catch (error) {
-        return res.status(error.status || 400).json({ message: error.message });
-    }
-
-    const userId = req.user.id;
+    const range = dateRange(req.query, "export", res);
+    if (!range) return;
+    const userKey = `export:active:user:${req.user.id}`;
     const slotId = randomUUID();
-
-    const acquireResult = await acquireExportSlot({
-        userId,
-        slotId,
-        maxDurationMs: SYNC_SLOT_TTL_MS,
-        maxGlobalConcurrency: SYNC_MAX_GLOBAL_CONCURRENCY,
-    });
-
-    if (!acquireResult.ok && acquireResult.reason === "USER_BUSY") {
-        return res.status(429).json({
-            message: "You already have a sync export in progress. Wait for it to finish before starting another.",
-        });
+    const now = Date.now();
+    const acquired = await redis.eval(ACQUIRE_SCRIPT, 2, GLOBAL_KEY, userKey, String(now), String(now + SYNC_SLOT_TTL_MS), String(SYNC_MAX_GLOBAL_CONCURRENCY), slotId);
+    if (acquired === "USER_BUSY") {
+        return res.status(429).json({ message: "You already have a sync export in progress. Wait for it to finish before starting another." });
     }
-
-    if (!acquireResult.ok && acquireResult.reason === "GLOBAL_BUSY") {
-        res.setHeader("Retry-After", String(acquireResult.retryAfterSeconds));
-        return res.status(429).json({
-            message: `Server busy, retry in ${acquireResult.retryAfterSeconds}s`,
-            retryAfterSeconds: acquireResult.retryAfterSeconds,
-        });
+    if (acquired === "GLOBAL_BUSY") {
+        // Retry hint: when the soonest running export's slot expires.
+        let retryAfterSeconds = 5;
+        try {
+            const [, score] = await redis.zrange(GLOBAL_KEY, 0, 0, "WITHSCORES");
+            if (score !== undefined) retryAfterSeconds = Math.max(1, Math.ceil((Number(score) - now) / 1000));
+        } catch (error) {
+            logger.error(`Failed to compute export retryAfterSeconds: ${error.message}`);
+        }
+        res.setHeader("Retry-After", String(retryAfterSeconds));
+        return res.status(429).json({ message: `Server busy, retry in ${retryAfterSeconds}s`, retryAfterSeconds });
     }
 
     let released = false;
     let pgClient = null;
-
     const releaseSlot = async () => {
         if (released) return;
         released = true;
         try {
-            await releaseExportSlot({ userId, slotId });
+            await redis.zrem(GLOBAL_KEY, slotId);
+            await redis.zrem(userKey, slotId);
         } catch (error) {
             logger.error(`Failed to release sync export slot ${slotId}: ${error.message}`);
         }
-        if (pgClient) {
-            pgClient.release();
-            pgClient = null;
-        }
+        pgClient?.release();
+        pgClient = null;
     };
-
+    const fail = () => (res.headersSent ? res.end() : res.status(500).json({ message: "Internal server error" }));
     try {
         pgClient = await pgReplicaPool.connect();
-
-        // Same COPY-can't-bind-parameters note as the worker: these ISO
-        // strings come from Date objects resolveDateRange already parsed
-        // with new Date(...), never raw request text.
-        const fromLiteral = dateRange.from.toISOString();
-        const toLiteral = dateRange.to.toISOString();
-
-        const copyQuery = `
-            COPY (
-                SELECT
-                    i.id,
-                    i."createdAt" AS "downloadedAt",
-                    u.username,
-                    u.email AS "userEmail",
-                    a.name AS "appName",
-                    c.name AS "category"
-                FROM "Installeds" i
-                JOIN "Users" u ON u.id = i."userId"
-                JOIN "Applications" a ON a.id = i."applicationId"
-                LEFT JOIN "Categories" c ON c.id = a."categoryId"
-                WHERE i."createdAt" BETWEEN '${fromLiteral}' AND '${toLiteral}'
-                ORDER BY i."createdAt" ASC
-            ) TO STDOUT WITH (FORMAT csv, HEADER true)
-        `;
-
-        const copyStream = pgClient.query(copyTo(copyQuery));
+        const copyStream = pgClient.query(copyDownloads(range.from, range.to));
         const gzipStream = zlib.createGzip();
-
         res.setHeader("Content-Type", "text/csv");
         res.setHeader("Content-Encoding", "gzip");
-        res.setHeader("Content-Disposition", `attachment; filename="downloads-${dateRange.label}.csv.gz"`);
-
-        req.on("close", () => {
-            copyStream.destroy();
-        });
-
+        res.setHeader("Content-Disposition", `attachment; filename="downloads-${range.label}.csv.gz"`);
+        req.on("close", () => copyStream.destroy());
         copyStream.on("error", (error) => {
             logger.error(`Sync export COPY stream error: ${error.stack || error.message}`);
-            if (!res.headersSent) {
-                res.status(500).json({ message: "Internal server error" });
-            } else {
-                res.end();
-            }
+            fail();
         });
-
         gzipStream.on("error", (error) => {
             logger.error(`Sync export gzip stream error: ${error.stack || error.message}`);
             res.end();
         });
-
-        res.on("close", () => {
-            releaseSlot();
-        });
-
+        res.on("close", releaseSlot);
         copyStream.pipe(gzipStream).pipe(res);
     } catch (error) {
         logger.error(error.stack || error.message);
         await releaseSlot();
-        if (!res.headersSent) {
-            res.status(500).json({ message: "Internal server error" });
-        } else {
-            res.end();
-        }
+        fail();
     }
 }
 
-/**
- * POST /v1/admin/export/downloads  { type?: "downloads", range?: "7d"|"30d", from?, to? }
- *
- * Creates the ExportJob DB row first (status "queued") - this row is the
- * single source of truth the status/download endpoints and the worker all
- * read from. Only after it exists does a BullMQ job get pushed, carrying
- * just the row's id. Responds 202 immediately; the actual COPY/gzip/file
- * work happens entirely in exportWorker.js, decoupled from this request.
- *
- * The client is not expected to poll this. Once the worker flips the row
- * to "done" it emails the requesting user a link with the job id baked
- * into it (see exportWorker.js's mailQueue.add("export-ready-notification",
- * ...)) - that email link IS the handle; opening it hits the download
- * route below directly. jobId/statusUrl are still returned here for a
- * client that wants to show its own in-app status, but nothing depends
- * on them being polled.
- */
+// POST /downloads { type?: "downloads", range?, from?, to? } - queues an ExportJob row (the single source of truth)
+// and a BullMQ job carrying its id; the worker builds the file and emails a download link. 202 right away.
 async function requestExport(req, res) {
     const type = req.body.type || "downloads";
-    if (!ALLOWED_TYPES.includes(type)) {
-        return res.status(400).json({ message: `type must be one of: ${ALLOWED_TYPES.join(", ")}` });
-    }
-
-    let dateRange;
-    try {
-        dateRange = resolveDateRange(req.body);
-    } catch (error) {
-        return res.status(error.status || 400).json({ message: error.message });
-    }
-
-    try {
-        const existingActiveJob = await ExportJob.findOne({
-            where: {
-                userId: req.user.id,
-                status: { [Op.in]: ["queued", "processing"] },
-            },
-        });
-
-        if (existingActiveJob) {
+    if (type !== "downloads") return res.status(400).json({ message: "type must be one of: downloads" });
+    const range = dateRange(req.body, "export", res);
+    if (!range) return;
+    await handle(async () => {
+        const active = await ExportJob.findOne({ where: { userId: req.user.id, status: { [Op.in]: ["queued", "processing"] } } });
+        if (active) {
             return res.status(429).json({
                 message: "You already have an export in progress. Wait for it to finish before starting another.",
-                jobId: existingActiveJob.id,
-                statusUrl: `/v1/admin/export/jobs/${existingActiveJob.id}`,
+                jobId: active.id,
+                statusUrl: `/v1/admin/export/jobs/${active.id}`,
             });
         }
-
-        const exportJobRow = await ExportJob.create({
-            userId: req.user.id,
-            type,
-            status: "queued",
-            rangeLabel: dateRange.label,
-            fromDate: dateRange.from,
-            toDate: dateRange.to,
-        });
-
-        await exportQueue.add("export", { exportJobId: exportJobRow.id });
-
-        res.status(202).json({
-            message: "Export job queued. We'll email you a download link once it's ready.",
-            jobId: exportJobRow.id,
-            statusUrl: `/v1/admin/export/jobs/${exportJobRow.id}`,
-        });
-    } catch (error) {
-        logger.error(error.stack || error.message);
-        res.status(500).json({ message: "Internal server error" });
-    }
+        const job = await ExportJob.create({ userId: req.user.id, type, status: "queued", rangeLabel: range.label, fromDate: range.from, toDate: range.to });
+        await exportQueue.add("export", { exportJobId: job.id });
+        res.status(202).json({ message: "Export job queued. We'll email you a download link once it's ready.", jobId: job.id, statusUrl: `/v1/admin/export/jobs/${job.id}` });
+    })(req, res);
 }
 
-/**
- * GET /v1/admin/export/jobs/:id
- * Reads the ExportJob row directly. Optional - the worker already emails
- * the user a direct download link when the job finishes, so nothing
- * needs to poll this for the export to reach them. This just exists for
- * a client that wants to show its own "still processing..." state.
- */
-async function getExportStatus(req, res) {
-    try {
-        const exportJobRow = await ExportJob.findByPk(req.params.id);
+const findJob = async (req, res) => (await ExportJob.findByPk(req.params.id)) || void res.status(404).json({ message: "Export job not found" });
 
-        if (!exportJobRow) {
-            return res.status(404).json({ message: "Export job not found" });
-        }
+// GET /jobs/:id - optional status polling (the worker emails the link when done).
+const getExportStatus = handle(async (req, res) => {
+    const job = await findJob(req, res);
+    if (!job) return;
+    res.status(200).json({
+        jobId: job.id,
+        type: job.type,
+        status: job.status,
+        rangeLabel: job.rangeLabel,
+        rowCount: job.rowCount,
+        ...(job.status === "done" && { downloadUrl: `/v1/admin/export/jobs/${job.id}/download` }),
+        ...(job.status === "failed" && { error: job.errorMessage }),
+    });
+});
 
-        const response = {
-            jobId: exportJobRow.id,
-            type: exportJobRow.type,
-            status: exportJobRow.status,
-            rangeLabel: exportJobRow.rangeLabel,
-            rowCount: exportJobRow.rowCount,
-        };
+// GET /jobs/:id/download - streams the finished file from the exports volume.
+const downloadExportFile = handle(async (req, res) => {
+    const job = await findJob(req, res);
+    if (!job) return;
+    if (job.status !== "done") return res.status(409).json({ message: `Export is not ready yet (status: ${job.status})` });
+    if (!job.filePath || !fs.existsSync(job.filePath)) return res.status(410).json({ message: "This export's file has expired and is no longer available" });
+    res.download(job.filePath, job.fileName);
+});
 
-        if (exportJobRow.status === "done") {
-            response.downloadUrl = `/v1/admin/export/jobs/${exportJobRow.id}/download`;
-        }
-        if (exportJobRow.status === "failed") {
-            response.error = exportJobRow.errorMessage;
-        }
-
-        res.status(200).json(response);
-    } catch (error) {
-        logger.error(error.stack || error.message);
-        res.status(500).json({ message: "Internal server error" });
-    }
-}
-
-/**
- * GET /v1/admin/export/jobs/:id/download
- * Streams the finished file straight from the shared volume on disk -
- * res.download() uses fs.createReadStream + pipe internally, so
- * backpressure here is handled by Node automatically, same as everywhere
- * else data leaves this app as a stream.
- */
-async function downloadExportFile(req, res) {
-    try {
-        const exportJobRow = await ExportJob.findByPk(req.params.id);
-
-        if (!exportJobRow) {
-            return res.status(404).json({ message: "Export job not found" });
-        }
-
-        if (exportJobRow.status !== "done") {
-            return res.status(409).json({ message: `Export is not ready yet (status: ${exportJobRow.status})` });
-        }
-
-        if (!exportJobRow.filePath || !fs.existsSync(exportJobRow.filePath)) {
-            return res.status(410).json({ message: "This export's file has expired and is no longer available" });
-        }
-
-        res.download(exportJobRow.filePath, exportJobRow.fileName);
-    } catch (error) {
-        logger.error(error.stack || error.message);
-        res.status(500).json({ message: "Internal server error" });
-    }
-}
-
-export default {
-    exportDownloadsSync,
-    requestExport,
-    getExportStatus,
-    downloadExportFile,
-};
+export default Router()
+    .get("/downloads-sync", exportDownloadsSync)
+    .post("/downloads", requestExport)
+    .get("/jobs/:id", getExportStatus)
+    .get("/jobs/:id/download", downloadExportFile);

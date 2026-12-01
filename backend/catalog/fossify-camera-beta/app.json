@@ -1,0 +1,23 @@
+{
+ "slug": "fossify-camera-beta",
+ "name": "Fossify Camera Beta",
+ "category": "Photography",
+ "summary": "Lightweight open-source camera app for quick, easy, and secure photography",
+ "description": "Fossify Camera is your go-to app for capturing life’s moments with precision and privacy. Whether you’re snapping photos or recording videos, this fully customizable, privacy-respecting camera app is designed to meet your needs.\n\n📸 YOUR PRIVACY, OUR PRIORITY:\n\nWith the Fossify Camera app, your data remains private. Enjoy a camera that works without internet access or intrusive permissions, ensuring your photos and videos stay secure.\n\n🚀 SEAMLESS PERFORMANCE:\n\nFossify Camera provides a fluid and responsive interface. Switch between photo and video modes, adjust zoom, and toggle between front and rear cameras instantly. Capture moments with zero lag and experience smooth performance at all times.\n\n🖼️ COMPLETE CUSTOMIZATION:\n\nPersonalize every aspect of your camera experience. Adjust the output quality, customize the save path, and set the resolution to suit your needs. You can even customize colors and themes to match your style.\n\n⚡ DYNAMIC CONTROLS:\n\nToggle settings with ease—control flash, aspect ratio, and zoom directly from the camera view. The app is designed for quick access, letting you capture moments efficiently, with intuitive controls.\n\n🖼️ MATERIAL DESIGN:\n\nEnjoy a sleek, user-friendly interface with material design and a dynamic theme that adapts to your preferences. Whether you're using the app during the day or at night, Fossify Camera provides a smooth and intuitive experience.\n\n🌐 OPEN-SOURCE ASSURANCE:\n\nFossify Camera is built on an open-source foundation. With our commitment to transparency, you can review the code on GitHub and be part of a community that values privacy and trust.\n\nFossify Camera offers everything you need to capture moments effortlessly while respecting your privacy.\n\nExplore more Fossify apps: https://www.fossify.org\n\nOpen-Source Code: https://www.github.com/FossifyOrg\n\nJoin the community on Reddit: https://www.reddit.com/r/Fossify\n\nConnect on Telegram: https://t.me/Fossify",
+ "developer": "FossifyOrg",
+ "license": "GPL-3.0",
+ "sourceUrl": "https://github.com/FossifyOrg/Camera",
+ "website": "https://www.fossify.org",
+ "stars": 503,
+ "version": "1.5.0",
+ "releasedAt": "2026-01-30T20:47:48Z",
+ "apkSizeBytes": 10268021,
+ "icon": "icon.png",
+ "screenshots": [
+  "shot-1.jpg",
+  "shot-2.jpg",
+  "shot-3.jpg",
+  "shot-4.jpg"
+ ],
+ "attribution": "Icon, screenshots and descriptions © FossifyOrg contributors, from https://github.com/FossifyOrg/Camera (GPL-3.0)."
+}
