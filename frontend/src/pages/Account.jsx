@@ -96,6 +96,7 @@ function Profile({ published }) {
 }
 
 function Preferences() {
+  const { isAdmin } = useAuth();
   const { motion, setMotion } = useMotion();
   const { theme, setTheme, resolved } = useTheme();
   const systemReduces = useMediaQuery("(prefers-reduced-motion: reduce)");
@@ -150,6 +151,7 @@ function Preferences() {
           </div>
           <ClearHistoryButton />
         </div>
+        {isAdmin ? (
         <div className="acct-row">
           <div className="acct-row__text">
             <span className="acct-row__label">API monitor</span>
@@ -157,6 +159,7 @@ function Preferences() {
           </div>
           <Button size="sm" icon={Activity} to="/monitor">Open monitor</Button>
         </div>
+        ) : null}
       </div>
     </Section>
   );

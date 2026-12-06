@@ -63,11 +63,11 @@ export default function App() {
                         <Route path="categories" element={<AdminCategories />} />
                         <Route path="monitor" element={<Navigate to="/monitor" replace />} />
                       </Route>
+                      <Route path="/monitor" element={<AdminMonitor />} />
                     </Route>
                   </Route>
                 </Route>
                 <Route element={<MaybeShell />}>
-                  <Route path="/monitor" element={<AdminMonitor />} />
                   <Route path="*" element={<NotFound />} />
                 </Route>
               </Routes>

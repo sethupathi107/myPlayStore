@@ -29,7 +29,7 @@ const PAGES = [
   { id: "developer", label: "Your apps", to: "/developer", Icon: Code, words: "developer console my apps published" },
   { id: "account", label: "Account", to: "/account", Icon: UserRound, words: "account settings password profile preferences" },
   { id: "admin", label: "Admin", to: "/admin", Icon: ShieldCheck, words: "admin dashboard exports kpi", admin: true },
-  { id: "monitor", label: "API monitor", to: "/monitor", Icon: Activity, words: "api monitor metrics traffic errors live endpoints" },
+  { id: "monitor", label: "API monitor", to: "/monitor", Icon: Activity, words: "api monitor metrics traffic errors live endpoints", admin: true },
 ];
 
 const matches = (q, text) => q.split(/\s+/).every((word) => text.toLowerCase().includes(word));

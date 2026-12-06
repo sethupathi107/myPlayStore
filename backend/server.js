@@ -61,13 +61,6 @@ if (process.env.BULL_BOARD_PASSWORD) {
         res.set("WWW-Authenticate", 'Basic realm="queues"').status(401).end();
     }, bullBoard.getRouter());
 }
-// Public API monitor (no login), with its own per-IP bucket.
-app.get("/v1/metrics", rateLimiter({
-    windowMs: Number(process.env.RATE_LIMIT_METRICS_WINDOW_MS) || 60_000,
-    maxRequests: Number(process.env.RATE_LIMIT_METRICS_MAX) || 90, // the page's fastest refresh (1 s) is 60 a minute
-    keyPrefix: "rate-limit:metrics:",
-    message: "Too many monitor requests. Please slow down.",
-}), (req, res) => res.json(metricsSnapshot()));
 app.use(auth);
 
 // Signed-in traffic is throttled per user id (not per IP, which offices/carriers share). /v1/images has its own,
@@ -89,6 +82,7 @@ app.use("/v1/category", categories);
 app.use("/v1/reviews", reviews);
 app.use("/v1/admin", requireAdmin, admin);
 app.use("/v1/admin/export", requireAdmin, exportRoutes);
+app.get("/v1/metrics", requireAdmin, (req, res) => res.json(metricsSnapshot())); // API monitor: admins only
 
 // Multer upload errors (too large, wrong field) as clean 4xx JSON instead of Express's bare 500.
 app.use((err, req, res, next) => {

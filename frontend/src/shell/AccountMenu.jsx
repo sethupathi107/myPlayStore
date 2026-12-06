@@ -74,7 +74,7 @@ export function AccountMenu() {
           {item("/library", Library, "Library")}
           {item("/developer", Code, "Your apps")}
           {isAdmin ? item("/admin", ShieldCheck, "Admin") : null}
-          {item("/monitor", Activity, "API monitor")}
+          {isAdmin ? item("/monitor", Activity, "API monitor") : null}
           <div className="menu__sep" role="separator" />
           <button type="button" role="menuitem" className="menu__item account-menu__palette" onClick={openPalette}>
             <Command size={17} aria-hidden="true" />

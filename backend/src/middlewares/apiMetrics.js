@@ -1,5 +1,5 @@
 // In-memory API metrics: per-endpoint counts, outcomes and latency, plus a per-second timeline
-// for the last 5 minutes. Served publicly (rate-limited per IP) by GET /v1/metrics.
+// for the last 5 minutes. Served to admins by GET /v1/metrics.
 // shortcut: lives in process memory (resets on restart, per instance); move to Redis/Prometheus if you scale out.
 
 const WINDOW_S = 300;
