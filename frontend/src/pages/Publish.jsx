@@ -321,7 +321,6 @@ function PublishWizard({ id, onAnother }) {
   const page = (body) => (
     <div className="container page dev-publish">
       <PageHeader
-        eyebrow="Developer console"
         title={isEditing ? `Edit ${existing?.app.name || load.forbidden?.name || "app"}` : "Publish an app"}
         subtitle={isEditing ? "Changes go live as soon as you save them." : "Four short steps. Your app is in the store the moment you submit it."}
         actions={<Button variant="ghost" icon={X} to={cancelTo} className="dev-publish__cancel">Cancel</Button>}
@@ -333,8 +332,7 @@ function PublishWizard({ id, onAnother }) {
     return page(
       <LoadingRegion label="Loading app" className="dev-wizard">
         <div className="dev-wizard__aside"><Skeleton height={220} radius="lg" /></div>
-        <div className="card dev-panel">
-          <Skeleton width="30%" height={14} />
+        <div className="dev-panel">
           <Skeleton width="55%" height={28} />
           <Skeleton height={44} radius="md" />
           <Skeleton height={44} radius="md" />
@@ -395,13 +393,13 @@ function PublishWizard({ id, onAnother }) {
             </ol>
           </nav>
           <div className="dev-aside-preview">
-            <p className="eyebrow">Live preview</p>
+            <h2 className="dev-aside-preview__title">Preview</h2>
             <ListingPreview {...previewProps} compact />
           </div>
         </aside>
         <form
           ref={formRef}
-          className="card dev-panel"
+          className="dev-panel"
           noValidate
           aria-labelledby="dev-step-title"
           onSubmit={(event) => {
@@ -411,7 +409,6 @@ function PublishWizard({ id, onAnother }) {
           }}
         >
           <div className="dev-panel__head">
-            <p className="eyebrow">Step {step + 1} of {PUBLISH_STEPS.length}</p>
             <h2 id="dev-step-title" ref={headingRef} tabIndex={-1} className="dev-panel__title">{current.title}</h2>
             <p className="dev-panel__intro">{STEP_INTRO[current.id]}</p>
           </div>
@@ -614,6 +611,7 @@ function PublishWizard({ id, onAnother }) {
             ) : (
               <Button variant="ghost" icon={X} to={cancelTo} className="dev-panel__cancel">Cancel</Button>
             )}
+            <span className="dev-panel__count subtle tabular">Step {step + 1} of {PUBLISH_STEPS.length}</span>
             <Button type="submit" variant="primary" icon={last ? Send : undefined} iconRight={last ? undefined : ArrowRight} loading={submitting}>
               {last ? (submitting ? "Submitting…" : isEditing ? "Save changes" : "Publish app") : "Continue"}
             </Button>
@@ -697,7 +695,6 @@ function PublishedView({ app, onAnother }) {
           <AppIcon app={{ id: app.id, name: app.name }} src={app.iconUrl} size={96} />
           <span className="dev-success__check" aria-hidden="true"><Check size={18} strokeWidth={3} /></span>
         </div>
-        <p className="eyebrow">Published</p>
         <h1 id="dev-success-title" ref={headingRef} tabIndex={-1} className="dev-success__title">{app.name} is live on hommer</h1>
         <p className="dev-success__text">Your listing is in the store now. People can find it, open its page and tap Get to download your file.</p>
         <div className="dev-success__actions">

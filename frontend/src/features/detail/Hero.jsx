@@ -1,11 +1,10 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { ChevronRight, Download, ExternalLink, Pencil, Share2, Star } from "lucide-react";
-import { AppIcon, Button, IconButton, InstallButton, Skeleton, SkeletonText, Stat, WishlistButton } from "../../components";
+import { AppIcon, Button, IconButton, InstallButton, Skeleton, SkeletonText, WishlistButton } from "../../components";
 import { useInstall } from "../../context/InstallContext";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import { useAppIcon } from "../../lib/useAppImages";
 import { useMediaQuery } from "../../lib/hooks";
 import { formatBytes, formatCompact, formatCount, formatDate, formatRelative } from "../../lib/format";
 
@@ -34,7 +33,6 @@ export function Breadcrumbs({ app }) {
 
 export function Hero({ app, devAnchor, onInstalled }) {
   const wide = useMediaQuery("(min-width: 960px)");
-  const { url: iconUrl } = useAppIcon(app.id, app.iconImageId);
   const { status } = useInstall(app);
   const { user } = useAuth();
   const toast = useToast();
@@ -64,26 +62,23 @@ export function Hero({ app, devAnchor, onInstalled }) {
     { key: "license", value: app.license, label: "License" },
   ].filter((stat) => stat.value != null && stat.value !== "");
   return (
-    <section className={`detail-hero ${stats.length ? "" : "is-statless"}`} aria-labelledby="detail-title">
-      {iconUrl ? <img className="detail-hero__glow" src={iconUrl} alt="" aria-hidden="true" /> : null}
-      <AppIcon app={app} size={wide ? 128 : 84} className="detail-hero__icon" />
+    <section className="detail-hero" aria-labelledby="detail-title">
+      <AppIcon app={app} size={wide ? 112 : 72} className="detail-hero__icon" />
       <div className="detail-hero__head">
-        {app.categoryName ? (
-          <Link className="detail-hero__category" to={`/category/${app.categoryId}`}>{app.categoryName}</Link>
-        ) : null}
         <h1 id="detail-title" className="detail-hero__name">{app.name}</h1>
-        {app.developerName ? (
-          <p className="detail-hero__dev">
-            {devAnchor ? (
-              <a href={devAnchor} className="detail-hero__dev-link">{app.developerName}</a>
-            ) : (
-              app.developerName
-            )}
+        {app.developerName || app.categoryName ? (
+          <p className="detail-hero__dev dot-sep">
+            {app.developerName ? (
+              <span>{devAnchor ? <a href={devAnchor} className="detail-hero__dev-link">{app.developerName}</a> : app.developerName}</span>
+            ) : null}
+            {app.categoryName ? (
+              <span>
+                <Link className="detail-hero__dev-link" to={`/category/${app.categoryId}`}>{app.categoryName}</Link>
+              </span>
+            ) : null}
           </p>
         ) : null}
-      </div>
-      {app.summary ? <p className="detail-hero__summary">{app.summary}</p> : null}
-      <div className="detail-hero__cta">
+        {app.summary ? <p className="detail-hero__summary">{app.summary}</p> : null}
         <div className="detail-hero__actions">
           <InstallButton app={app} size="lg" className="detail-hero__get" />
           <WishlistButton app={app} size="lg" withLabel={wide} />
@@ -106,13 +101,17 @@ export function Hero({ app, devAnchor, onInstalled }) {
         </p>
       </div>
       {stats.length ? (
-        <ul className="detail-stats" aria-label="At a glance">
-          {stats.map(({ key, title, ...stat }) => (
-            <li key={key} className={`detail-stats__item is-${key}`} title={title}>
-              <Stat {...stat} />
-            </li>
+        <dl className="detail-facts" aria-label="At a glance">
+          {stats.map(({ key, title, value, label, icon: Icon }) => (
+            <div key={key} className={`detail-facts__item is-${key}`} title={title}>
+              <dt>{label}</dt>
+              <dd>
+                {Icon ? <Icon size={14} aria-hidden="true" /> : null}
+                <span className={["version", "size", "license"].includes(key) ? "mono" : "tabular"}>{value}</span>
+              </dd>
+            </div>
           ))}
-        </ul>
+        </dl>
       ) : null}
     </section>
   );
@@ -122,24 +121,21 @@ export function HeroSkeleton() {
   const wide = useMediaQuery("(min-width: 960px)");
   return (
     <div className="detail-hero is-skeleton" aria-hidden="true">
-      <Skeleton width={wide ? 128 : 84} height={wide ? 128 : 84} radius="icon" className="detail-hero__icon" />
+      <Skeleton width={wide ? 112 : 72} height={wide ? 112 : 72} radius="icon" className="detail-hero__icon" />
       <div className="detail-hero__head">
-        <Skeleton width={72} height={12} />
-        <Skeleton width="min(320px, 70%)" height={wide ? 40 : 28} radius="sm" />
-        <Skeleton width={120} height={14} />
-      </div>
-      <SkeletonText lines={2} className="detail-hero__summary" />
-      <div className="detail-hero__cta">
+        <Skeleton width="min(320px, 70%)" height={wide ? 40 : 28} radius="sm" className="detail-hero__name" />
+        <Skeleton width={160} height={14} className="detail-hero__dev" />
+        <SkeletonText lines={2} className="detail-hero__summary" />
         <div className="detail-hero__actions">
-          <Skeleton width={wide ? 168 : "100%"} height={48} radius="pill" />
+          <Skeleton width={wide ? 168 : "100%"} height={48} radius="md" />
           <Skeleton width={48} height={48} radius="pill" />
         </div>
       </div>
-      <div className="detail-stats">
-        {Array.from({ length: wide ? 6 : 4 }, (_, i) => (
-          <div key={i} className="detail-stats__item">
-            <Skeleton width={56} height={18} />
-            <Skeleton width={72} height={11} style={{ marginTop: 6 }} />
+      <div className="detail-facts">
+        {Array.from({ length: wide ? 6 : 3 }, (_, i) => (
+          <div key={i} className="detail-facts__item">
+            <Skeleton width={56} height={16} />
+            <Skeleton width={72} height={12} style={{ marginTop: 6 }} />
           </div>
         ))}
       </div>

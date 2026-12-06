@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ChevronRight, LayoutGrid, List, PackageOpen, Search as SearchIcon, Shapes, Upload } from "lucide-react";
-import { AppCard, AppCardSkeleton, Button, CategoryGlyph, Chip, EmptyState, ErrorState, LoadingRegion, Skeleton, StarCount } from "../components";
+import { AppCard, AppCardSkeleton, Button, Chip, EmptyState, ErrorState, LoadingRegion, Skeleton, StarCount } from "../components";
 import { useCatalog } from "../lib/catalog";
-import { readJSON, useMediaQuery, usePageTitle, writeJSON } from "../lib/hooks";
+import { readJSON, usePageTitle, writeJSON } from "../lib/hooks";
 import { formatCompact, formatRelative, pluralize } from "../lib/format";
 import { SORTS, readSort, searchApps } from "../features/search/searchKit";
 import "../features/search/search.css";
@@ -22,7 +22,6 @@ export default function CategoryPage() {
   const sort = requested === "relevance" ? "stars" : requested;
   const [view, setView] = useState(() => (readJSON(VIEW_KEY, "grid") === "list" ? "list" : "grid"));
   const category = categoriesById.get(id);
-  const phone = useMediaQuery("(max-width: 599.98px)");
   usePageTitle(category?.name || "Category");
   const list = useMemo(() => searchApps(apps.filter((app) => app.categoryId === id), "", sort), [apps, id, sort]);
   const others = categories.filter((c) => c.id !== id && c.appCount > 0);
@@ -37,10 +36,9 @@ export default function CategoryPage() {
     return (
       <LoadingRegion label="Loading category" className="container page catpage">
         <div className="catpage-hero">
-          <Skeleton width={72} height={72} radius="lg" />
           <div className="stack" style={{ "--stack-gap": "10px", flex: 1 }}>
-            <Skeleton width={120} height={12} />
-            <Skeleton width="40%" height={34} radius="md" />
+            <Skeleton width={140} height={14} />
+            <Skeleton width="40%" height={36} radius="md" />
             <Skeleton width={90} height={14} />
           </div>
         </div>
@@ -62,7 +60,6 @@ export default function CategoryPage() {
   return (
     <div className="container page catpage">
       <header className="catpage-hero">
-        <CategoryGlyph name={category.name} size={phone ? 56 : 72} className="catpage-hero__glyph" />
         <div className="catpage-hero__text">
           <nav aria-label="Breadcrumb" className="catpage-crumbs">
             <Link to="/categories">Categories</Link>
@@ -141,7 +138,7 @@ export default function CategoryPage() {
         )}
       </section>
       {others.length ? (
-        <section aria-labelledby="catpage-more">
+        <section aria-labelledby="catpage-more" className="catpage-more">
           <h2 id="catpage-more" className="catpage-more__title">More categories</h2>
           <div className="cluster">
             {others.map((c) => (

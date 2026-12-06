@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Download, FileClock, FileSpreadsheet, FileText, Play } from "lucide-react";
+import { Download, FileClock, FileSpreadsheet, Play } from "lucide-react";
 import { adminApi, errorMessage, saveBlobAsFile } from "../../api";
 import { Button } from "../../components";
 import { useToast } from "../../context/ToastContext";
@@ -14,14 +14,7 @@ const save = async (file) => {
   saveBlobAsFile(blob, filename);
 };
 
-function ExportHead({ icon: Icon, id, title, sub }) {
-  return (
-    <div className="admin-export__head">
-      <span className="admin-export__icon" aria-hidden="true"><Icon size={20} /></span>
-      <PanelTitles id={id} title={title}><p className="admin-panel__sub">{sub}</p></PanelTitles>
-    </div>
-  );
-}
+const ExportHead = ({ id, title, sub }) => <PanelTitles id={id} title={title}><p className="admin-panel__sub">{sub}</p></PanelTitles>;
 
 const ErrorText = ({ text }) => (text ? <p className="form-error" role="alert">{text}</p> : null);
 
@@ -71,7 +64,7 @@ export default function AdminExports() {
   return (
     <div className="admin-body">
       <section className="card admin-panel" aria-labelledby="admin-export-installs">
-        <ExportHead icon={FileSpreadsheet} id="admin-export-installs" title="Downloads"
+        <ExportHead id="admin-export-installs" title="Downloads"
           sub="Every get or download made through hommer during the range, as a compressed CSV file." />
         <div className="admin-export__controls">
           <RangePicker value={range} onChange={setRange} label="Downloads export range" />
@@ -100,7 +93,7 @@ export default function AdminExports() {
         ) : null}
       </section>
       <section className="card admin-panel" aria-labelledby="admin-export-logs">
-        <ExportHead icon={FileText} id="admin-export-logs" title="Activity log" sub="Server log entries during the range, as a CSV file." />
+        <ExportHead id="admin-export-logs" title="Activity log" sub="Server log entries during the range, as a CSV file." />
         <div className="admin-export__controls">
           <RangePicker value={logRange} onChange={setLogRange} label="Activity log export range" />
           <div className="admin-export__actions">
@@ -125,9 +118,7 @@ function JobRow({ job, busy, disabled, onDownload }) {
     : failed ? job.error || "Export failed" : job.status === "processing" ? "Processing…" : "Queued…";
   return (
     <li className={`admin-job ${failed ? "is-failed" : ""}`}>
-      <span className="admin-export__icon admin-export__icon--sm" aria-hidden="true">
-        {done ? <FileSpreadsheet size={17} /> : <FileClock size={17} />}
-      </span>
+      {done ? <FileSpreadsheet size={18} aria-hidden="true" className="admin-job__icon" /> : <FileClock size={18} aria-hidden="true" className="admin-job__icon" />}
       <div className="admin-job__body">
         <div className="admin-job__name">
           Downloads · {job.label}

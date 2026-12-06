@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Activity, ChevronRight, Code, Download, Heart, History, KeyRound, Library, LogOut, MonitorSmartphone, ShieldCheck, Trash2 } from "lucide-react";
+import { Activity, ChevronRight, Code, Library, LogOut, MonitorSmartphone, ShieldCheck, Trash2 } from "lucide-react";
 import { authApi, errorMessage } from "../api";
 import { Button, ConfirmDialog, Field, PageHeader, PasswordInput, Skeleton } from "../components";
 import { useAuth } from "../context/AuthContext";
@@ -23,42 +23,37 @@ export default function Account() {
   return (
     <div className="container page acct">
       <PageHeader title="Account settings" subtitle="Your profile, sign-in security and how hommer behaves on this device." />
-      <div className="acct-layout">
-        <ProfileCard published={loading ? null : published} />
-        <div className="acct-main">
-          <Preferences />
-          <PasswordCard />
-          <SessionsCard />
-          <DeleteCard published={published} />
-        </div>
+      <div className="acct-sections">
+        <Profile published={loading ? null : published} />
+        <Preferences />
+        <PasswordSection />
+        <SessionsSection />
+        <DeleteSection published={published} />
       </div>
     </div>
   );
 }
 
-function Card({ id, icon: Icon, title, description, danger, children }) {
+function Section({ id, title, description, children }) {
   return (
-    <section className={`acct-card ${danger ? "acct-card--danger" : ""}`} aria-labelledby={`${id}-title`}>
-      <header className="acct-card__head">
-        <span className="acct-card__icon" aria-hidden="true"><Icon size={18} /></span>
-        <div className="acct-card__titles">
-          <h2 id={`${id}-title`} className="acct-card__title">{title}</h2>
-          <p className="acct-card__desc">{description}</p>
-        </div>
-      </header>
-      {children}
+    <section className="acct-section" aria-labelledby={`${id}-title`}>
+      <div className="acct-section__head">
+        <h2 id={`${id}-title`} className="acct-section__title">{title}</h2>
+        {description ? <p className="acct-section__desc">{description}</p> : null}
+      </div>
+      <div className="acct-section__body">{children}</div>
     </section>
   );
 }
 
-function ProfileCard({ published }) {
+function Profile({ published }) {
   const { user, isAdmin } = useAuth();
   const { installed, wishlist, recent } = useLibrary();
   const stats = [
-    ["Downloads", installed.length, "/library?tab=downloads", Download],
-    ["Wishlist", wishlist.length, "/library?tab=wishlist", Heart],
-    ["Viewed", recent.length, "/library?tab=recent", History],
-    ["Published", published, "/developer", Code],
+    ["Downloads", installed.length, "/library?tab=downloads"],
+    ["Wishlist", wishlist.length, "/library?tab=wishlist"],
+    ["Viewed", recent.length, "/library?tab=recent"],
+    ["Published", published, "/developer"],
   ];
   const links = [
     ["/library", Library, "Library"],
@@ -66,22 +61,21 @@ function ProfileCard({ published }) {
     ...(isAdmin ? [["/admin", ShieldCheck, "Admin console"]] : []),
   ];
   return (
-    <aside className="acct-profile" aria-label="Profile">
-      <div className="acct-profile__who">
-        <Avatar user={user} size={72} />
-        <div className="acct-profile__text">
-          <p className="acct-profile__email" title={user?.email}>{user?.email}</p>
-          <span className={`acct-role ${isAdmin ? "is-admin" : ""}`}>
-            {isAdmin ? <ShieldCheck size={13} aria-hidden="true" /> : null}
+    <Section id="acct-profile" title="Profile" description="Your library, wishlist and history are stored on this device only.">
+      <div className="acct-who">
+        <Avatar user={user} size={56} />
+        <div className="acct-who__text">
+          <p className="acct-who__email" title={user?.email}>{user?.email}</p>
+          <p className="acct-role">
+            {isAdmin ? <ShieldCheck size={15} aria-hidden="true" /> : null}
             {isAdmin ? "Administrator" : "Member"}
-          </span>
+          </p>
         </div>
       </div>
-      <ul role="list" className="acct-stats">
-        {stats.map(([label, value, to, Icon]) => (
+      <ul role="list" className="acct-stats" aria-label="Your activity">
+        {stats.map(([label, value, to]) => (
           <li key={label}>
             <Link to={to} className="acct-stat">
-              <Icon size={16} aria-hidden="true" className="acct-stat__icon" />
               {value == null ? <Skeleton width={28} height={22} /> : <span className="acct-stat__value tabular">{formatCount(value)}</span>}
               <span className="acct-stat__label">{label}</span>
             </Link>
@@ -97,8 +91,7 @@ function ProfileCard({ published }) {
           </Link>
         ))}
       </nav>
-      <p className="acct-profile__note">Your library, wishlist and history are stored on this device only.</p>
-    </aside>
+    </Section>
   );
 }
 
@@ -109,7 +102,7 @@ function Preferences() {
   const { recent } = useLibrary();
   const on = motion === "reduce";
   return (
-    <Card id="acct-prefs" icon={MonitorSmartphone} title="Preferences" description="Saved in this browser.">
+    <Section id="acct-prefs" title="Preferences" description="Saved in this browser.">
       <div className="acct-rows">
         <div className="acct-row">
           <div className="acct-row__text">
@@ -128,7 +121,7 @@ function Preferences() {
           <div className="acct-row__text">
             <span className="acct-row__label" id="acct-motion-label">Reduce motion</span>
             <p className="acct-row__hint" id="acct-motion-hint">
-              Turns off the background glow drift, card lifts and screen transitions.{" "}
+              Turns off screen transitions, loading shimmer and other animation.{" "}
               {on
                 ? "On for hommer, whatever your device says."
                 : `Off: hommer follows your device setting (${systemReduces ? "motion reduced" : "motion on"}).`}
@@ -165,13 +158,13 @@ function Preferences() {
           <Button size="sm" icon={Activity} to="/monitor">Open monitor</Button>
         </div>
       </div>
-    </Card>
+    </Section>
   );
 }
 
 const EMPTY_FORM = { current: "", next: "", confirm: "" };
 
-function PasswordCard() {
+function PasswordSection() {
   const { user } = useAuth();
   const toast = useToast();
   const [form, setForm] = useState(EMPTY_FORM);
@@ -209,7 +202,7 @@ function PasswordCard() {
     </Field>
   );
   return (
-    <Card id="acct-password" icon={KeyRound} title="Change password" description="Other devices stay signed in. Use “Sign out everywhere” below to end them.">
+    <Section id="acct-password" title="Change password" description="Other devices stay signed in. Use “Sign out everywhere” below to end them.">
       <form className="acct-form" onSubmit={submit} noValidate>
         <input type="text" name="username" autoComplete="username" value={user?.email || ""} readOnly hidden />
         {field("Current password", "current", "current-password")}
@@ -223,7 +216,7 @@ function PasswordCard() {
           <Button type="submit" variant="primary" loading={!!status.busy}>Update password</Button>
         </div>
       </form>
-    </Card>
+    </Section>
   );
 }
 
@@ -237,13 +230,13 @@ function useLeave() {
   };
 }
 
-function SessionsCard() {
+function SessionsSection() {
   const { logout, logoutAll } = useAuth();
   const leave = useLeave();
   const [confirming, setConfirming] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   return (
-    <Card id="acct-sessions" icon={LogOut} title="Sessions" description="You’re signed in on this device. Signing out everywhere also ends sessions on other phones and browsers.">
+    <Section id="acct-sessions" title="Sessions" description="You’re signed in on this device. Signing out everywhere also ends sessions on other phones and browsers.">
       <div className="acct-actions">
         <Button
           icon={LogOut}
@@ -269,18 +262,18 @@ function SessionsCard() {
           leave("/login", "Signed out on all devices", { tone: "success" });
         }}
       />
-    </Card>
+    </Section>
   );
 }
 
-function DeleteCard({ published }) {
+function DeleteSection({ published }) {
   const { user, logout } = useAuth();
   const leave = useLeave();
   const [open, setOpen] = useState(false);
   const [password, setPassword] = useState("");
   const what = published ? `your account and ${pluralize(published, "published app")} (with their images)` : "your account";
   return (
-    <Card id="acct-delete" icon={Trash2} danger title="Delete account" description={`Permanently deletes ${what}. This can’t be undone.`}>
+    <Section id="acct-delete" title="Delete account" description={`Permanently deletes ${what}. This can’t be undone.`}>
       <div className="acct-actions">
         <Button variant="danger" icon={Trash2} onClick={() => setOpen(true)}>Delete account…</Button>
       </div>
@@ -309,6 +302,6 @@ function DeleteCard({ published }) {
           <PasswordInput autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
       </ConfirmDialog>
-    </Card>
+    </Section>
   );
 }

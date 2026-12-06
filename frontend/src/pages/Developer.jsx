@@ -45,7 +45,7 @@ export default function Developer() {
   }
   return (
     <div className="container page dev-console">
-      <PageHeader eyebrow="Developer console" title="Your apps" subtitle="Publish your Android apps on hommer and keep their listings up to date."
+      <PageHeader title="Your apps" subtitle="Publish your Android apps on hommer and keep their listings up to date."
         actions={apps.length ? <Button variant="primary" icon={Plus} to="/publish">Publish an app</Button> : null} />
       {mine.error ? (
         <ErrorState title="Couldn't load your apps" error={mine.error} onRetry={mine.reload} />
@@ -53,11 +53,8 @@ export default function Developer() {
         <LoadingRegion label="Loading your apps" className="dev-list">
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="dev-app">
-              <div className="dev-app__main">
-                <Skeleton width={64} height={64} radius="icon" />
-                <div className="dev-app__body"><Skeleton width="45%" height={16} /><Skeleton width="70%" height={12} /></div>
-              </div>
-              <div className="dev-app__foot"><Skeleton width={120} height={12} /></div>
+              <Skeleton width={48} height={48} radius="icon" />
+              <div className="dev-app__body"><Skeleton width="35%" height={16} /><Skeleton width="60%" height={12} /></div>
             </div>
           ))}
         </LoadingRegion>
@@ -67,16 +64,21 @@ export default function Developer() {
             action={<Button variant="primary" size="lg" icon={Plus} to="/publish">Publish your first app</Button>}>
             Link your GitHub repository and add a listing, an icon and screenshots. It appears in the store as soon as you submit it.
           </EmptyState>
-          <ol className="dev-howto" role="list" aria-label="How publishing works">
-            {PUBLISH_STEPS.map(({ icon: Icon, title, text }, i) => (
-              <li key={title} className="dev-howto__step">
-                <span className="dev-howto__num tabular">{i + 1}</span>
-                <Icon size={20} aria-hidden="true" className="dev-howto__icon" />
-                <h3 className="dev-howto__title">{title}</h3>
-                <p className="dev-howto__text">{text}</p>
-              </li>
-            ))}
-          </ol>
+          <div className="dev-howto">
+            <h2 className="dev-howto__heading">How publishing works</h2>
+            <ol className="dev-howto__list" role="list">
+              {PUBLISH_STEPS.map(({ icon: Icon, title, text }, i) => (
+                <li key={title} className="dev-howto__step">
+                  <h3 className="dev-howto__title">
+                    <span className="dev-howto__num tabular">{i + 1}</span>
+                    <Icon size={16} aria-hidden="true" className="dev-howto__icon" />
+                    {title}
+                  </h3>
+                  <p className="dev-howto__text">{text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
         </section>
       ) : (
         <>
@@ -113,32 +115,26 @@ function DevAppCard({ app, onDelete }) {
   const todo = [!app.iconImageId && "Add an icon", !app.description?.trim() && "Add a description"].filter(Boolean);
   return (
     <li className="dev-app">
-      <div className="dev-app__main">
-        <AppIcon app={app} size={64} />
-        <div className="dev-app__body">
-          <h3 className="dev-app__name"><Link to={`/apps/${app.id}`} className="dev-app__link">{app.name}</Link></h3>
-          <p className="dev-app__meta dot-sep">
-            {app.categoryName ? <span>{app.categoryName}</span> : null}
-            {updated ? <span>Updated {updated}</span> : null}
-          </p>
-          <p className="dev-app__installs">
-            {app.downloads == null ? (
-              <span className="subtle">Download count unavailable</span>
-            ) : (
-              <>
-                <strong className="tabular">{formatCount(app.downloads)}</strong> {app.downloads === 1 ? "download" : "downloads"} via hommer
-              </>
-            )}
-          </p>
-        </div>
-      </div>
-      {todo.length ? (
-        <p className="dev-app__todo">
-          <TriangleAlert size={14} aria-hidden="true" />
-          {todo.join(" · ")} to complete the listing.
+      <AppIcon app={app} size={48} />
+      <div className="dev-app__body">
+        <h3 className="dev-app__name"><Link to={`/apps/${app.id}`} className="dev-app__link">{app.name}</Link></h3>
+        <p className="dev-app__meta dot-sep">
+          {app.categoryName ? <span>{app.categoryName}</span> : null}
+          {updated ? <span>Updated {updated}</span> : null}
+          {app.downloads == null ? (
+            <span>Download count unavailable</span>
+          ) : (
+            <span><strong className="dev-app__count tabular">{formatCount(app.downloads)}</strong> {app.downloads === 1 ? "download" : "downloads"} via hommer</span>
+          )}
         </p>
-      ) : null}
-      <div className="dev-app__foot">
+        {todo.length ? (
+          <p className="dev-app__todo">
+            <TriangleAlert size={14} aria-hidden="true" />
+            {todo.join(" · ")} to complete the listing.
+          </p>
+        ) : null}
+      </div>
+      <div className="dev-app__actions">
         <Button size="sm" variant="ghost" icon={ExternalLink} to={`/apps/${app.id}`} aria-label={`View ${app.name}`}>View</Button>
         <Button size="sm" icon={PenLine} to={`/apps/${app.id}/edit`} aria-label={`Edit ${app.name}`}>Edit</Button>
         <Button size="sm" variant="ghost" icon={Trash2} onClick={onDelete} className="dev-app__delete" aria-label={`Delete ${app.name}`}>Delete</Button>

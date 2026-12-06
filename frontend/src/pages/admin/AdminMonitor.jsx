@@ -20,7 +20,7 @@ const duration = (s) => (s < 3600 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${Mat
 
 const Page = ({ children }) => (
   <div className="container page">
-    <PageHeader eyebrow="Live" title="API monitor" subtitle="Live calls, errors and response times for every API route on the server." />
+    <PageHeader title="API monitor" subtitle="Live calls, errors and response times for every API route on the server." />
     {children}
   </div>
 );
@@ -35,6 +35,7 @@ function Timeline({ series }) {
   const point = hover != null ? series[hover] : null;
   return (
     <div className="mon-plot">
+      <span className="mon-plot__unit" aria-hidden="true">Requests / s</span>
       <div className="mon-plot__y" aria-hidden="true">
         {[max, max * 0.75, max / 2, max / 4, 0].map((v) => <span key={v}>{Math.round(v * 10) / 10}</span>)}
       </div>
@@ -99,7 +100,10 @@ export default function AdminMonitor() {
     <Page>
       <div className="mon">
         <div className="mon__bar">
-          <span className={`mon__live ${paused ? "" : "is-on"}`}>{paused ? "Paused" : "Live"}</span>
+          <span className={`mon__live ${paused ? "" : "is-on"}`} role="status">
+            <span className="mon__live-dot" aria-hidden="true" />
+            {paused ? "Paused" : "Live"}
+          </span>
           <label className="mon__every">
             Refresh every
             <select
@@ -117,7 +121,7 @@ export default function AdminMonitor() {
           <span className="subtle">Since server start {duration(data.uptimeS)} ago{error ? ` · last refresh failed: ${error}` : ""}</span>
           <button type="button" className="btn btn--secondary btn--sm" onClick={() => setPaused((p) => !p)}>{paused ? "Resume" : "Pause"}</button>
         </div>
-        <section className="card mon__pick">
+        <section className="mon__pick" aria-label="Show API">
           <label className="mon__pick-label" htmlFor="mon-watch">Show API</label>
           <select id="mon-watch" className="select mon__pick-select" value={watch} onChange={(e) => setWatch(e.target.value)}>
             <option value="">All APIs ({data.endpoints.length})</option>
@@ -133,15 +137,15 @@ export default function AdminMonitor() {
             <p className="mon__pick-info subtle">Pick one API to see only its numbers and traffic below, or click a row in the table.</p>
           )}
         </section>
-        <div className="mon__kpis">
+        <section className="mon__kpis" aria-label="Totals">
           <Stat variant="card" label={picked ? "Calls" : "Total API calls"} value={formatCount(t.requests)} hint={`about ${t.perSecond} per second right now`} />
           <Stat variant="card" label="Succeeded" value={formatCount(t.ok)} hint={`${pct(t.ok, t.requests)} of ${scope}`} />
-          <Stat variant="card" label="Bad requests (4xx)" value={formatCount(t.clientErrors)} hint={`${pct(t.clientErrors, t.requests)} · ${formatCount(t.rateLimited)} blocked by rate limit · not logged in, invalid input, not found`} />
-          <Stat variant="card" label="Server errors (5xx)" value={formatCount(t.serverErrors)} hint={`${pct(t.serverErrors, t.requests)} · bugs or outages on our side`} />
-        </div>
+          <Stat variant="card" label="Bad requests (4xx)" value={formatCount(t.clientErrors)} hint={`${pct(t.clientErrors, t.requests)} · ${formatCount(t.rateLimited)} blocked by rate limit`} />
+          <Stat variant="card" label="Server errors (5xx)" value={formatCount(t.serverErrors)} hint={`${pct(t.serverErrors, t.requests)} of ${scope}`} />
+        </section>
         <section className="card mon__panel">
           <h2 className="mon__title">Traffic in the last 60 seconds{picked ? <> · <code>{picked.endpoint}</code></> : null}</h2>
-          <p className="subtle">
+          <p className="mon__desc">
             How many {picked ? "calls to this API" : "API requests"} hit the server each second. Each point is one second; the right edge is now.
             In total {formatCount(minute.requests)} requests, {formatCount(minute.errors)} of them failed.
           </p>
@@ -152,7 +156,7 @@ export default function AdminMonitor() {
           <div className="mon__head">
             <div>
               <h2 className="mon__title">Endpoints ({rows.length})</h2>
-              <p className="subtle">Every API route since the server started, busiest first. Hover a column title for what it means.</p>
+              <p className="mon__desc">Every API route since the server started, busiest first. Hover a column title for what it means.</p>
             </div>
             <input className="input mon__filter" placeholder="Filter, e.g. /v1/app or POST" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter endpoints" />
           </div>

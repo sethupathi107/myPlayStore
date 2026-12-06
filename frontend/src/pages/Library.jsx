@@ -194,13 +194,13 @@ function Suggestions() {
         action={{ label: "See all", to: "/search?sort=stars" }}
       />
       {loading ? (
-        <LoadingRegion label="Loading suggestions" className="grid-cards">
-          {Array.from({ length: 6 }, (_, i) => <AppCardSkeleton key={i} variant="tile" />)}
+        <LoadingRegion label="Loading suggestions" className="grid-rows lib-suggest">
+          {Array.from({ length: 6 }, (_, i) => <AppCardSkeleton key={i} />)}
         </LoadingRegion>
       ) : (
-        <div className="grid-cards">
-          {picks.map((app) => <AppCard key={app.id} app={app} variant="tile" />)}
-        </div>
+        <ul role="list" className="grid-rows lib-suggest">
+          {picks.map((app) => <li key={app.id}><AppCard app={app} /></li>)}
+        </ul>
       )}
     </section>
   );

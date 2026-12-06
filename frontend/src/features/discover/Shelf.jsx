@@ -36,11 +36,11 @@ export function useRail(deps) {
   return { ref, edges, arrows };
 }
 
-export function Shelf({ id, title, subtitle, eyebrow, action, itemWidth, children }) {
+export function Shelf({ id, title, subtitle, action, itemWidth, className = "", children }) {
   const rail = useRail([Children.count(children)]);
   return (
-    <section className="discover-shelf" aria-labelledby={id}>
-      <SectionHeader id={id} title={title} subtitle={subtitle} eyebrow={eyebrow} action={action}>
+    <section className={`discover-shelf ${className}`} aria-labelledby={id}>
+      <SectionHeader id={id} title={title} subtitle={subtitle} action={action}>
         {rail.arrows("discover-shelf__nav", "Scroll back", "Scroll forward")}
       </SectionHeader>
       <div

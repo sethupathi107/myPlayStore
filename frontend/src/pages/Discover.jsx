@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronRight, LayoutGrid, PackagePlus, TrendingUp, Upload } from "lucide-react";
+import { ChevronRight, LayoutGrid, PackagePlus, Upload } from "lucide-react";
 import { appsApi } from "../api";
-import { AppCard, AppCardSkeleton, Button, CategoryGlyph, EmptyState, ErrorState } from "../components";
+import { AppCard, AppCardSkeleton, AppIcon, Button, CategoryGlyph, EmptyState, ErrorState } from "../components";
 import { LoadingRegion, SectionHeader, Skeleton, SkeletonText } from "../components";
 import { useCatalog } from "../lib/catalog";
 import { formatRelative, pluralize } from "../lib/format";
@@ -12,7 +12,7 @@ import { Shelf } from "../features/discover/Shelf";
 import { PickCard, PickCardSkeleton, Spotlight, dayNumber } from "../features/discover/Spotlight";
 import "../features/discover/discover.css";
 
-const TILE = "clamp(152px, 40vw, 176px)";
+const TILE = "clamp(128px, 34vw, 152px)";
 const EDITORS_PICKS = ["NewPipe", "Organic Maps", "Aegis Authenticator", "AnkiDroid", "Breezy Weather", "Unciv", "StreetComplete", "Termux"];
 const byStars = (a, b) => (b.githubStars || 0) - (a.githubStars || 0);
 const time = (iso) => (iso ? new Date(iso).getTime() || 0 : 0);
@@ -101,7 +101,7 @@ export default function Discover() {
           {because ? (
             <Shelf
               id="discover-because"
-              eyebrow="For you"
+              className="discover-shelf--icons"
               title={`Because you viewed ${because.seed.name}`}
               subtitle={
                 because.hasDeveloper
@@ -128,32 +128,19 @@ export default function Discover() {
                 subtitle="Ranked by stars on each project's GitHub repository"
                 action={{ label: "See all", to: "/search?sort=stars" }}
               />
-              <div className="discover-chart">
-                {view.popular
-                  .filter((_, i) => i % 3 === 0)
-                  .map((_, c) => (
-                    <div className="discover-chart__col" key={c}>
-                      {view.popular.slice(c * 3, c * 3 + 3).map((app, i) => (
-                        <AppCard key={app.id} app={app} variant="row" rank={c * 3 + i + 1} />
-                      ))}
-                    </div>
-                  ))}
+              <div className="discover-ranked">
+                {view.popular.map((app, i) => <AppCard key={app.id} app={app} variant="row" rank={i + 1} />)}
               </div>
             </section>
           ) : null}
           <Trending {...trending} />
           {view.updated.length ? (
-            <Shelf
-              id="discover-updated"
-              title="Recently updated"
-              subtitle="The latest upstream releases"
-              action={{ label: "See all", to: "/search?sort=updated" }}
-              itemWidth={TILE}
-            >
-              {view.updated.map((app) => (
-                <AppCard key={app.id} app={app} variant="tile" meta={<span className="discover-updated">Updated {formatRelative(app.releasedAt)}</span>} />
-              ))}
-            </Shelf>
+            <section aria-labelledby="discover-updated">
+              <SectionHeader id="discover-updated" title="Recently updated" subtitle="The latest upstream releases" action={{ label: "See all", to: "/search?sort=updated" }} />
+              <ul className="discover-updates" role="list">
+                {view.updated.map((app) => <UpdatedRow key={app.id} app={app} />)}
+              </ul>
+            </section>
           ) : null}
           {firstShelf ? <CategoryShelf {...firstShelf} /> : null}
           {view.categoryTops.length ? (
@@ -162,7 +149,8 @@ export default function Discover() {
               title="Top in every category"
               subtitle="The most-starred apps in each category"
               action={{ label: "See all", to: "/categories" }}
-              itemWidth="min(320px, 82vw)"
+              itemWidth="min(300px, 80vw)"
+              className="discover-shelf--cats"
             >
               {view.categoryTops.map(({ category, apps: top }) => (
                 <div key={category.id} className="discover-catcard">
@@ -196,13 +184,14 @@ function CategoryShelf({ category, apps }) {
       id={`discover-cat-${category.id}`}
       title={
         <span className="discover-cattitle">
-          <CategoryGlyph name={category.name} size={30} />
+          <CategoryGlyph name={category.name} size={24} />
           {category.name}
         </span>
       }
       subtitle={`${pluralize(category.appCount, "app")}, most-starred first`}
       action={{ label: "See all", to: `/category/${category.id}` }}
       itemWidth={TILE}
+      className="discover-shelf--icons"
     >
       {apps.map((app) => <AppCard key={app.id} app={app} variant="tile" subtitle={app.developerName || null} />)}
     </Shelf>
@@ -218,28 +207,10 @@ function Trending({ list, weekly }) {
       {weekly ? " this week" : ""}
     </span>
   );
-  if (list.length < 3) {
-    return (
-      <section className="discover-trendstrip" aria-labelledby="discover-trending">
-        <div className="discover-trendstrip__head">
-          <span className="discover-trendstrip__icon" aria-hidden="true">
-            <TrendingUp size={18} />
-          </span>
-          <div>
-            <h2 id="discover-trending" className="discover-trendstrip__title">Trending in hommer</h2>
-            <p className="discover-trendstrip__sub">{subtitle}</p>
-          </div>
-        </div>
-        <div className="discover-trendstrip__list">
-          {list.map((app) => <AppCard key={app.id} app={app} variant="compact" subtitle={installs(app)} />)}
-        </div>
-      </section>
-    );
-  }
   return (
     <section aria-labelledby="discover-trending">
       <SectionHeader id="discover-trending" title="Trending in hommer" subtitle={subtitle} />
-      <div className="grid-rows discover-trending">
+      <div className="discover-ranked">
         {list.map((app, i) => (
           <AppCard
             key={app.id}
@@ -256,6 +227,21 @@ function Trending({ list, weekly }) {
         ))}
       </div>
     </section>
+  );
+}
+
+function UpdatedRow({ app }) {
+  const version = app.version ? String(app.version).replace(/^v?(?=\d)/i, "v") : null;
+  return (
+    <li className="discover-update">
+      <AppIcon app={app} size={40} />
+      <span className="discover-update__main">
+        <Link to={`/apps/${app.id}`} className="discover-update__name">{app.name}</Link>
+        {app.categoryName ? <span className="discover-update__cat">{app.categoryName}</span> : null}
+      </span>
+      <span className="discover-update__ver mono" title={version || undefined}>{version}</span>
+      <span className="discover-update__when">Updated {formatRelative(app.releasedAt)}</span>
+    </li>
   );
 }
 
@@ -289,26 +275,26 @@ function DiscoverSkeleton() {
       <div className="discover-top">
         <div className="discover-spot is-skeleton">
           <div className="discover-spot__body">
-            <Skeleton width={110} height={12} />
             <div className="discover-spot__id">
-              <Skeleton width={84} height={84} radius="icon" />
+              <Skeleton width={72} height={72} radius="icon" />
               <div className="discover-spot__titles">
-                <Skeleton width={260} height={40} radius="md" style={{ maxWidth: "100%" }} />
+                <Skeleton width={240} height={32} radius="sm" style={{ maxWidth: "100%" }} />
                 <Skeleton width={120} height={14} />
               </div>
             </div>
             <SkeletonText lines={2} />
+            <Skeleton width={280} height={14} style={{ maxWidth: "100%" }} />
             <div className="discover-spot__cta">
-              <Skeleton width={148} height={48} radius="pill" />
-              <Skeleton width={120} height={48} radius="pill" />
+              <Skeleton width={148} height={48} radius="md" />
+              <Skeleton width={120} height={48} radius="md" />
             </div>
           </div>
           <div className="discover-spot__shots">
-            {[0, 1, 2].map((i) => <span key={i} className={`phone-shot discover-spot__shot discover-spot__shot--${i}`} />)}
+            {[0, 1, 2].map((i) => <span key={i} className="phone-shot discover-spot__shot" />)}
           </div>
         </div>
         <div className="discover-cats">
-          {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} width={132} height={44} radius="pill" />)}
+          {Array.from({ length: 8 }, (_, i) => <Skeleton key={i} width={132} height={40} radius="pill" />)}
         </div>
       </div>
       <section>
@@ -319,10 +305,8 @@ function DiscoverSkeleton() {
       </section>
       <section>
         {header(200)}
-        <div className="discover-chart">
-          {[0, 1, 2].map((c) => (
-            <div className="discover-chart__col" key={c}>{[0, 1, 2].map((i) => <AppCardSkeleton key={i} variant="row" />)}</div>
-          ))}
+        <div className="discover-ranked">
+          {Array.from({ length: 9 }, (_, i) => <AppCardSkeleton key={i} variant="row" />)}
         </div>
       </section>
     </LoadingRegion>

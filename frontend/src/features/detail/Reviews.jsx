@@ -184,7 +184,7 @@ export function Reviews({ app }) {
                   const isMine = review.user?.id === user?.id;
                   const name = review.user?.username;
                   return (
-                    <li key={review.id} className="review card">
+                    <li key={review.id} className="review">
                       <div className="review__head">
                         <span className="review__avatar" aria-hidden="true">{(name || "?")[0].toUpperCase()}</span>
                         <div className="review__who">

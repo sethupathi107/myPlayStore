@@ -218,7 +218,7 @@ function Suggestion({ item: { type, app, category, q: text }, q, total }) {
       </span>
       {recent
         ? body(text)
-        : body(total ? `See all ${pluralize(total, "result")} for “${text}”` : `Search for “${text}”`, total ? undefined : "No matching apps — see suggestions")}
+        : body(total ? `See all ${pluralize(total, "result")} for “${text}”` : `Search for “${text}”`, total ? undefined : "No matching apps yet. See suggestions on the search page.")}
       <ArrowRight size={16} aria-hidden="true" className="gsearch__go" />
     </>
   );

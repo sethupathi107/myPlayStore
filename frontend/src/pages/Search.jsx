@@ -123,7 +123,7 @@ export default function Search() {
         </form>
         {!text && recent.length ? (
           <div className="search-recent" role="group" aria-label="Recent searches">
-            <span className="search-recent__label"><History size={15} aria-hidden="true" />Recent</span>
+            <span className="search-recent__label"><History size={15} aria-hidden="true" />Recent searches</span>
             {recent.slice(0, 6).map((q) => (
               <span key={q} className="search-recent__item">
                 <button type="button" className="search-recent__term" onClick={() => runSearch(q)}>{q}</button>
@@ -166,12 +166,12 @@ export default function Search() {
         {error && !apps.length ? (
           <ErrorState error={error} title="Couldn't load the catalog" onRetry={reload} />
         ) : loading ? (
-          <LoadingRegion label="Loading apps" className="grid-rows search-grid">
+          <LoadingRegion label="Loading apps" className="search-list">
             {Array.from({ length: 8 }, (_, i) => <AppCardSkeleton key={i} />)}
           </LoadingRegion>
         ) : results.length ? (
           <>
-            <div className="grid-rows search-grid">
+            <div className="search-list">
               {results.slice(0, shown).map((app) => (
                 <AppCard key={app.id} app={app} onNavigate={() => query && addRecent(query)} meta={<ResultMeta app={app} sort={sort} showCategory={!categoryId} />} />
               ))}
