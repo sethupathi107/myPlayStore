@@ -1,5 +1,5 @@
 /* Library: tabs over a divided list. */
-.lib .lib-body { display: flex; flex-direction: column; gap: var(--space-5); max-width: 880px; }
+.lib .lib-body { display: flex; flex-direction: column; gap: var(--space-5); }
 .lib .lib-panel { display: flex; flex-direction: column; gap: var(--space-4); }
 .lib .lib-panel:focus-visible { outline-offset: 6px; }
 .lib .lib-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 34px; }

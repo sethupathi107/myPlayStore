@@ -76,7 +76,7 @@
 
 /* Search page */
 .search-page { gap: var(--space-8); }
-.search-page > * { width: 100%; max-width: 880px; }
+.search-page > * { width: 100%; }
 .search-head { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
 .search-head__titles { display: flex; flex-direction: column; gap: var(--space-1); margin-bottom: var(--space-1); }
 .search-head__title, .catpage-hero__title { font-size: var(--fs-3xl); }
